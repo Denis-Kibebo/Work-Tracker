@@ -64,7 +64,7 @@ a{color:var(--acd)}
  <div><h1>Work Tracker<small>Research work, schedules, workers and payments</small></h1></div>
  <div class="tools"><button type="button" id="bexp">Save backup</button><button type="button" id="bcsv">Export work (CSV)</button><label>Restore backup<input id="bimp" type="file" accept=".json,application/json" hidden></label><span id="msg"></span></div>
 </div>
-<div class="tabs"><button class="tab on" data-s="work">Work</button><button class="tab" data-s="sched">Schedules</button><button class="tab" data-s="wk">Workers</button></div>
+<div class="tabs"><button class="tab on" data-s="work">Work</button><button class="tab" data-s="sched">Schedules</button><button class="tab" data-s="wk">Workers</button><button class="tab" data-s="ov">Overview</button></div>
 
 <div class="sec on" id="work">
  <div class="stats" id="stats"></div>
@@ -124,6 +124,15 @@ a{color:var(--acd)}
  <form class="card" id="cf"><h2>Worker confirmation</h2><div class="grid"><label class="f">Paste the message or code the worker sent<input id="cc" placeholder="Paste here"></label></div><div class="formbar"><button type="submit" class="p">Apply confirmation</button></div></form>
  <div id="wdet"></div>
 </div>
+
+<div class="sec" id="ov">
+ <div class="stats" id="ovstats"></div>
+ <div class="card"><h2>Overview: what each worker sees</h2>
+  <div class="grid"><label class="f">Show<select id="ovsel"></select></label></div>
+  <p style="margin:10px 0 0;color:var(--mut);font-size:.82rem">This is each worker's own page, built from your records. A job shows Received after you open that worker's confirmation message.</p>
+ </div>
+ <div id="ovlist"></div>
+</div>
 </div>
 <div id="pop" class="hid" style="position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px"><div class="card" style="max-width:380px;text-align:center;margin:0"><div style="font-size:2.2rem">&#128178;</div><h2 id="pt" style="border:0;margin-bottom:6px"></h2><p id="ps" style="color:var(--mut);margin:0 0 12px"></p><button type="button" class="p" id="pok">OK</button></div></div>
 <div class="wrap hid" id="wm"></div>
@@ -159,7 +168,7 @@ function render(){
  var ss=sched.slice().sort(byNo),tot=ss.reduce(function(n,s){return n+(+s.amount||0)},0);
  $('srows').innerHTML=ss.length?ss.map(function(s){return '<tr><td><b>'+s.no+'</b></td><td>'+esc(s.work)+'</td><td>'+esc(s.researcher)+'</td><td>'+esc(s.date)+'</td><td>'+esc(s.time)+'</td><td>'+(s.amount!==''?esc(s.amount):'-')+'</td><td><button class="del" data-sd="'+s.id+'" title="Delete">✕</button></td></tr>'}).join('')+'<tr><td colspan="5"><b>Total</b></td><td colspan="2"><b>'+tot+'</b></td></tr>':'<tr><td colspan="7" class="empty">No schedules yet.</td></tr>';
  $('wrows').innerHTML=wk.length?wk.map(function(w){return '<tr><td>'+esc(w.name)+'</td><td><a href="tel:'+esc(w.phone)+'">'+esc(w.phone)+'</a></td><td>KSh '+wsum(w.name)+'</td><td>KSh '+wsum(w.name,true)+'</td><td>KSh '+wsum(w.name,false)+'</td><td class="nw"><button class="sm" data-we="'+w.id+'">Edit</button> <button class="del" data-wd="'+w.id+'" title="Remove">✕</button></td></tr>'}).join(''):'<tr><td colspan="6" class="empty">No workers added yet.</td></tr>';
- workerOpts();renderWD();
+ workerOpts();renderWD();renderOV();
 }
 function renderWD(){
  $('wdet').innerHTML=wk.length?'<div class="card"><h2>Work given to each worker</h2>'+wk.map(function(w){
@@ -244,6 +253,24 @@ function applyConf(tok){var i=tok.indexOf('#c=');if(i>-1)tok=tok.slice(i+3);
  work=work.map(function(r){var k=o.v===2?String(r.no):String(r.id);if(r.by===o.w&&ids.indexOf(k)>-1&&!r.wrecv){r.wrecv=true;n++}return r});
  put(K.w,work);render();
  popup(o.w+' has received the money'+(o.l&&(o.l.a||o.l.t)?': '+(o.l.a?'KSh '+o.l.a+' ':'')+(o.l.t?'for '+o.l.t:''):''),n?n+' job(s) marked as received.':'Nothing new to update.')}
+function renderOV(){
+ var sel=$('ovsel'),cur=sel.value;
+ sel.innerHTML='<option value="">All workers</option>'+wk.map(function(w){return '<option value="'+esc(w.name)+'">'+esc(w.name)+'</option>'}).join('');
+ sel.value=cur;if(sel.value!==cur)sel.value='';
+ var names=wk.map(function(w){return w.name});
+ var jobs=work.filter(function(r){return names.indexOf(r.by)>-1});
+ var sum=function(a,f){return a.reduce(function(n,r){return n+(f(r)?(+r.wpay||0):0)},0)};
+ var tot=sum(jobs,function(){return true}),paid=sum(jobs,function(r){return r.wpaid}),rec=jobs.filter(function(r){return r.wrecv}).length;
+ $('ovstats').innerHTML=[['Workers',wk.length],['Jobs given',jobs.length],['Total pay (KES)','KSh '+tot],['Paid out (KES)','KSh '+paid],['Balance (KES)','KSh '+(tot-paid)],['Confirmed received',rec+' of '+jobs.length]].map(function(x){return '<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>'}).join('');
+ var list=wk.filter(function(w){return !sel.value||w.name===sel.value});
+ $('ovlist').innerHTML=list.length?list.map(function(w){
+  var L=work.filter(function(r){return r.by===w.name}).sort(byNo),t=sum(L,function(){return true}),p=sum(L,function(r){return r.wpaid});
+  return '<div class="card"><div class="wh" style="margin:-14px -14px 12px;border-radius:12px 12px 0 0"><span>'+esc(w.name)+' &middot; '+esc(w.phone)+'</span>'+(window.claude?'':'<button class="sm" data-ov="'+w.id+'">Open worker page</button>')+'</div>'+
+  '<p style="margin:0 0 10px;color:var(--mut);font-size:.85rem">'+L.length+' job(s) &middot; Total KSh '+t+' &middot; Paid KSh '+p+' &middot; Balance KSh '+(t-p)+'</p>'+
+  (L.length?'<div class="tw"><table style="min-width:560px"><thead><tr><th>No.</th><th>Date</th><th>Work</th><th>Amount (KES)</th><th>Payment</th><th class="c">Received</th></tr></thead><tbody>'+L.map(function(r,ix){return '<tr><td><b>'+(ix+1)+'</b></td><td>'+esc(r.date)+'</td><td>'+esc([r.job,r.title].filter(Boolean).join(' - ')||'-')+'</td><td>'+(r.wpay?'KSh '+esc(r.wpay):'-')+'</td><td>'+(r.wpaid?'<span class="badge completed">Paid</span>':'<span class="badge disqualified">Not paid</span>')+'</td><td class="c">'+(r.wrecv?'<span class="badge completed">Received &#10003;</span>':'<span style="color:var(--mut)">Not yet</span>')+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">No work given to this worker yet.</div>')+'</div>'}).join(''):'<div class="card"><div class="empty">No workers added yet.</div></div>';
+}
+$('ovsel').onchange=renderOV;
+$('ovlist').onclick=function(e){var id=e.target.getAttribute('data-ov');if(!id)return;var w=wk.filter(function(x){return String(x.id)===id})[0];if(w)window.open(shareLink(w.name),'_blank')};
 function copyText(t,m){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){say(m)}).catch(function(){prompt('Copy this:',t)})}else{prompt('Copy this:',t)}}
 function shareLink(name){var items=work.filter(function(r){return r.by===name}).sort(byNo);return location.href.split('#')[0]+'#w='+encW(name,today(),items)}
 $('wdet').onclick=function(e){var t=e.target,ej=t.getAttribute('data-ej');if(ej){$('q').value='';$('fs').value='';$('fp').value='';render();document.querySelector('.tab[data-s="work"]').click();var b=document.querySelector('#rows [data-e="'+ej+'"]');if(b)b.click();return}var id=t.getAttribute('data-cl')||t.getAttribute('data-wa');if(!id)return;
@@ -257,13 +284,13 @@ function startWorker(){
  var key='wt-recv-'+d.w,rc=load(key),base=location.href.split('#')[0];
  function draw(){var tot=0,paid=0,got=0;
   var rows=d.x.map(function(r,ix){var a=+r.a||0,rv=rc.indexOf(String(r.i))>-1;tot+=a;if(r.p)paid+=a;if(rv)got+=a;
-   return '<tr><td><b>'+(ix+1)+'</b></td><td>'+esc(r.d)+'</td><td>'+esc(r.t||'-')+'</td><td>'+(a?'KSh '+a:'-')+'</td><td>'+(r.p?'<span class="badge completed">Paid</span>':'<span class="badge disqualified">Not paid</span>')+'</td><td class="c"><label class="tick" style="justify-content:center"><input type="checkbox" data-r="'+esc(r.i)+'"'+(rv?' checked':'')+'> Received</label></td></tr>'}).join('');
+   return '<tr><td><b>'+(ix+1)+'</b></td><td>'+esc(r.d)+'</td><td>'+esc(r.t||'-')+'</td><td>'+(a?'KSh '+a:'-')+'</td><td>'+(r.p?'<span class="badge completed">Paid</span>':'<span class="badge disqualified">Not paid</span>')+'</td><td class="c"><label class="tick" style="justify-content:center"><input type="checkbox" data-r="'+esc(r.i)+'"'+(rv?' checked disabled':'')+'> '+(rv?'Received &#10003;':'Tick when received')+'</label></td></tr>'}).join('');
   m.innerHTML='<div class="top"><div><h1>'+esc(d.w)+' - work track<small>As of '+esc(d.g)+'</small></h1></div></div>'+
   
   '<div class="card"><h2>Work you did</h2><p style="margin:-4px 0 10px;font-size:.82rem;color:var(--mut)">When you tick Received, WhatsApp opens with a message to the owner. Just tap Send.</p><div class="tw"><table style="min-width:520px"><thead><tr><th>No.</th><th>Date</th><th>Work</th><th>Amount (KES)</th><th>Payment</th><th class="c">Received</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6" class="empty">No work in this list.</td></tr>')+'</tbody></table></div>'+
   '<div class="formbar"><button class="p" id="wsend">Send confirmation to owner</button><button class="g" id="wcopy">Copy code</button><span id="wmsg" style="font-size:.85rem;color:var(--mut)"></span></div></div>'}
  function sendConf(id){var r=d.x.filter(function(x){return String(x.i)===id})[0]||{};openWA(d.o,d.w+' has received the money: '+(r.a?'KSh '+r.a+' ':'')+'for "'+(r.t||'work')+'" (No. '+(d.x.indexOf(r)+1||'')+'). Tap to confirm in your app: '+base+'#c='+enc({w:d.w,v:2,r:rc,l:{a:r.a||'',t:r.t||''}}))}
- m.onchange=function(e){var id=e.target.getAttribute('data-r');if(!id)return;rc=rc.filter(function(x){return x!==id});if(e.target.checked)rc.push(id);put(key,rc);draw();if(e.target.checked)sendConf(id)};
+ m.onchange=function(e){var id=e.target.getAttribute('data-r');if(!id)return;if(rc.indexOf(id)>-1||!e.target.checked){draw();return}rc.push(id);put(key,rc);draw();if(e.target.checked)sendConf(id)};
  m.onclick=function(e){var id=e.target.id;if(id!=='wsend'&&id!=='wcopy')return;
   var txt=d.w+' has received the money. Tap to confirm in your app: '+base+'#c='+enc({w:d.w,v:2,r:rc});
   if(id==='wsend')openWA(d.o,txt);
