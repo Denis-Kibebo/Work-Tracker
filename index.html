@@ -99,12 +99,12 @@ a{color:var(--acd)}
    <label class="f">Researcher<input id="sr" required></label>
    <label class="f">Date<input id="sd" type="date" required></label>
    <label class="f">Time<input id="st" type="time" required></label>
-   <label class="f">Amount (USD)<input id="sa" type="number" min="0" step="any" placeholder="0"></label>
+   <label class="f">Amount<input id="sa" type="number" min="0" step="any" placeholder="0"></label>
   </div>
   <div class="formbar"><button type="submit" class="p">Add schedule</button></div>
  </form>
  <div class="card"><h2>Scheduled work</h2>
-  <div class="tw"><table style="min-width:560px"><thead><tr><th>No.</th><th>Work</th><th>Researcher</th><th>Date</th><th>Time</th><th>Amount (USD)</th><th></th></tr></thead><tbody id="srows"></tbody></table></div>
+  <div class="tw"><table style="min-width:560px"><thead><tr><th>No.</th><th>Work</th><th>Researcher</th><th>Date</th><th>Time</th><th>Amount</th><th></th></tr></thead><tbody id="srows"></tbody></table></div>
  </div>
 </div>
 
@@ -157,7 +157,7 @@ function render(){
  var sm=function(f){return work.filter(f).reduce(function(n,r){return n+(+r.amount||0)},0)};
  $('stats').innerHTML=[['Total records',work.length],['Completed',c(function(r){return r.status==='Completed'})],['Disqualified',c(function(r){return r.status==='Disqualified'})],['Paid',c(function(r){return r.pay==='Paid'})],['Awaiting payment',c(function(r){return r.pay!=='Paid'&&r.status==='Completed'})],['Amount paid (USD)','$'+sm(function(r){return r.pay==='Paid'})],['Amount unpaid (USD)','$'+sm(function(r){return r.pay!=='Paid'&&r.status==='Completed'})],['To pay workers (KES)','KSh '+work.reduce(function(n,r){return n+(r.by&&r.by!=='Me'&&!r.wpaid?(+r.wpay||0):0)},0)]].map(function(s){return '<div class="stat"><b>'+s[1]+'</b><span>'+s[0]+'</span></div>'}).join('');
  var ss=sched.slice().sort(byNo),tot=ss.reduce(function(n,s){return n+(+s.amount||0)},0);
- $('srows').innerHTML=ss.length?ss.map(function(s){return '<tr><td><b>'+s.no+'</b></td><td>'+esc(s.work)+'</td><td>'+esc(s.researcher)+'</td><td>'+esc(s.date)+'</td><td>'+esc(s.time)+'</td><td>'+(s.amount!==''?'$'+esc(s.amount):'-')+'</td><td><button class="del" data-sd="'+s.id+'" title="Delete">✕</button></td></tr>'}).join('')+'<tr><td colspan="5"><b>Total</b></td><td colspan="2"><b>$'+tot+'</b></td></tr>':'<tr><td colspan="7" class="empty">No schedules yet.</td></tr>';
+ $('srows').innerHTML=ss.length?ss.map(function(s){return '<tr><td><b>'+s.no+'</b></td><td>'+esc(s.work)+'</td><td>'+esc(s.researcher)+'</td><td>'+esc(s.date)+'</td><td>'+esc(s.time)+'</td><td>'+(s.amount!==''?esc(s.amount):'-')+'</td><td><button class="del" data-sd="'+s.id+'" title="Delete">✕</button></td></tr>'}).join('')+'<tr><td colspan="5"><b>Total</b></td><td colspan="2"><b>'+tot+'</b></td></tr>':'<tr><td colspan="7" class="empty">No schedules yet.</td></tr>';
  $('wrows').innerHTML=wk.length?wk.map(function(w){return '<tr><td>'+esc(w.name)+'</td><td><a href="tel:'+esc(w.phone)+'">'+esc(w.phone)+'</a></td><td>KSh '+wsum(w.name)+'</td><td>KSh '+wsum(w.name,true)+'</td><td>KSh '+wsum(w.name,false)+'</td><td class="nw"><button class="sm" data-we="'+w.id+'">Edit</button> <button class="del" data-wd="'+w.id+'" title="Remove">✕</button></td></tr>'}).join(''):'<tr><td colspan="6" class="empty">No workers added yet.</td></tr>';
  workerOpts();renderWD();
 }
