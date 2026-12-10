@@ -15,6 +15,7 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx);background:radial-gradient(900px 300px at 50% -80px,#fde68a,transparent 70%),var(--bg);line-height:1.45;min-height:100vh}
 .hid{display:none!important}
+.num{background:#dc2626;color:#fff;border-radius:99px;padding:1px 7px}.dlg p{white-space:pre-line;max-height:45vh;overflow:auto}#iqrows input:not(.tk){min-width:110px;padding:7px}
 .hero{background:linear-gradient(135deg,var(--red),var(--org));color:#fff;border-radius:0 0 28px 28px;padding:18px 16px 56px;box-shadow:0 10px 30px rgba(220,38,38,.25)}
 .row{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .brand{display:flex;gap:12px;align-items:center}
@@ -85,15 +86,16 @@ td.c,th.c{text-align:center}.nw{white-space:nowrap}
 <div id="app">
 <div class="hero"><div class="row">
  <div class="brand"><div class="logo">$</div><div><h1>Work Tracker</h1><small>Work, schedules, workers and payments</small></div></div>
- <div class="tools"><button type="button" id="bexp">&#128190; Save backup</button><button type="button" id="bcsv">&#128196; Export work (CSV)</button><label>&#128260; Restore backup<input id="bimp" type="file" accept=".json,application/json" hidden></label></div>
+ <div class="tools"><button type="button" id="bell">&#128276; 0</button><button type="button" id="bexp">&#128190; Save backup</button><button type="button" id="bcsv">&#128196; Export work (CSV)</button><label>&#128260; Restore backup<input id="bimp" type="file" accept=".json,application/json" hidden></label></div>
 </div></div>
 <div class="wrap">
-<div class="nav" id="nav"><button class="on" data-s="home">&#127968; Home</button><button data-s="work">&#128203; Work</button><button data-s="sched">&#128197; Schedule</button><button data-s="wk">&#128119; Workers</button></div>
+<div class="nav" id="nav"><button class="on" data-s="home">&#127968; Home</button><button data-s="work">&#128203; Work</button><button data-s="sched">&#128197; Schedule</button><button data-s="wk">&#128119; Workers</button><button data-s="iq">&#128231; EXPERT IQ</button></div>
 
 <div class="sec on" id="sec_home">
  <div class="stats" id="stats"></div>
  <div class="card"><h2>&#9200; Upcoming scheduled work</h2><div id="upc"></div></div>
- <div class="card"><h2>&#128119; Workers at a glance</h2><div class="tw"><table style="min-width:560px"><thead><tr><th>Worker</th><th>Jobs</th><th>Confirmed</th><th>Total (KES)</th><th>Paid (KES)</th><th>Balance (KES)</th></tr></thead><tbody id="gl"></tbody></table></div></div>
+ <div class="card"><h2>&#128176; Worker salaries by month</h2><div class="tw"><table style="min-width:520px"><thead><tr><th>Month</th><th>Worker</th><th>Total (KES)</th><th>Paid (KES)</th><th>Balance (KES)</th></tr></thead><tbody id="sal"></tbody></table></div></div>
+ <div class="card"><h2>&#128119; Workers at a glance</h2><div class="tw"><table style="min-width:560px"><thead><tr><th>Worker</th><th>Work done</th><th>Jobs</th><th>Confirmed</th><th>Total (KES)</th><th>Paid (KES)</th><th>Balance (KES)</th></tr></thead><tbody id="gl"></tbody></table></div></div>
 </div>
 
 <div class="sec" id="sec_work">
@@ -103,6 +105,7 @@ td.c,th.c{text-align:center}.nw{white-space:nowrap}
    <label class="f">Work<input id="f_job" placeholder="e.g. Survey data entry"></label>
    <label class="f">Work title<input id="f_title" placeholder="Title of the work"></label>
    <label class="f">Work email<input id="f_email" type="email" placeholder="name@email.com"></label>
+   <label class="f">Work done by<select id="f_by"></select></label>
    <label class="f">Date<input id="f_date" type="date" required></label>
    <label class="f">Amount (USD)<input id="f_amt" type="number" min="0" step="any" placeholder="0"></label>
    <label class="f">Status<select id="f_stat"><option>Completed</option><option>Disqualified</option></select></label>
@@ -111,8 +114,8 @@ td.c,th.c{text-align:center}.nw{white-space:nowrap}
   <div class="bar"><button class="btn" id="wsave" type="submit">Add work</button><button class="btn ghost" id="wcancel" type="button" hidden>Cancel</button></div>
  </form>
  <div class="card"><h2>&#128203; Work records</h2>
-  <div class="filters"><input id="q" placeholder="&#128269; Search researcher, work or title..."><select id="fs"><option value="">All status</option><option>Completed</option><option>Disqualified</option></select><select id="fp"><option value="">All payments</option><option>Paid</option><option>Not paid</option></select></div>
-  <div class="tw"><table><thead><tr><th>No.</th><th>Researcher</th><th>Work</th><th>Work title</th><th>Work email</th><th>Date</th><th>Amount (USD)</th><th>Status</th><th class="c">Paid</th><th></th></tr></thead><tbody id="wrows"></tbody></table></div>
+  <div class="filters"><input id="q" placeholder="&#128269; Search researcher, work, title or worker..."><select id="fs"><option value="">All status</option><option>Completed</option><option>Disqualified</option></select><select id="fp"><option value="">All payments</option><option>Paid</option><option>Not paid</option></select></div>
+  <div class="tw"><table><thead><tr><th>No.</th><th>Researcher</th><th>Work</th><th>Work title</th><th>Work email</th><th>Done by</th><th>Date</th><th>Amount (USD)</th><th>Status</th><th class="c">Paid</th><th></th></tr></thead><tbody id="wrows"></tbody></table></div>
  </div>
 </div>
 
@@ -137,8 +140,12 @@ td.c,th.c{text-align:center}.nw{white-space:nowrap}
 <div class="sec" id="sec_wk">
  <form class="card" id="of"><h2>&#128222; My WhatsApp number</h2><div class="grid"><label class="f">Your number with country code<input id="o_phone" type="tel" placeholder="e.g. 254712345678"></label></div><div class="bar"><button class="btn" type="submit">Save number</button><span class="mut">Workers' replies open WhatsApp to this number. A number starting with 0 is treated as Kenya (+254).</span></div></form>
  <form class="card" id="kf"><h2 id="kft">&#128119; Add a worker</h2><div class="grid"><label class="f">Worker name<input id="k_name" required></label><label class="f">Phone number<input id="k_phone" type="tel" required></label></div><div class="bar"><button class="btn" id="ksave" type="submit">Add worker</button><button class="btn ghost" id="kcancel" type="button" hidden>Cancel</button></div></form>
- <div class="card"><h2>&#128101; Workers</h2><div class="tw"><table style="min-width:560px"><thead><tr><th>Name</th><th>Phone</th><th>Jobs</th><th>Total (KES)</th><th>Balance (KES)</th><th></th></tr></thead><tbody id="krows"></tbody></table></div></div>
+ <div class="card"><h2>&#128101; Workers</h2><div class="tw"><table style="min-width:560px"><thead><tr><th>Name</th><th>Phone</th><th>Jobs</th><th>Total (KES)</th><th>Balance (KES)</th><th class="c">Paid</th><th></th></tr></thead><tbody id="krows"></tbody></table></div></div>
 </div>
+</div>
+<div class="sec" id="sec_iq"><div class="stats" id="iqstats"></div><div class="card"><h2>EXPERT IQ survey</h2>
+<form class="bar" id="colf" style="margin:0 0 12px"><button type="button" class="btn" id="addrow">Add row</button><input id="colname" placeholder="New column name" style="width:180px"><button class="btn ghost" type="submit">Add column</button><button type="button" class="btn ghost" id="iqcsv">Export CSV</button></form>
+<div class="tw" style="max-height:65vh;overflow:auto"><table><thead id="iqhead"></thead><tbody id="iqrows"></tbody></table></div></div></div>
 </div>
 </div>
 
@@ -170,11 +177,16 @@ function dl(name,data){
  claude.use('downloads').then(function(d){if(!d){blobSave(name,data);return}return d.save({filename:name,data:data}).then(function(){toast('Saved')}).catch(function(e){if(!e||e.code!=='declined')toast('Could not save the file')})}).catch(function(){blobSave(name,data)});
 }
 
+function ics(s){var t=(s.date+'T'+s.time).replace(/[-:]/g,'')+'00',x=function(v){return String(v||'').replace(/([\\;,])/g,'\\$1').replace(/\r?\n/g,'\\n')};
+ var al=['-P1D','-PT1H','-PT30M'].map(function(a){return 'BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Study reminder\r\nTRIGGER:'+a+'\r\nEND:VALARM'});
+ dl('study-reminder.ics',['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//WorkTracker//EN','BEGIN:VEVENT','UID:'+s.id+'@worktracker','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+t,'DURATION:PT1H','SUMMARY:'+x(s.title),'DESCRIPTION:'+x(s.meet)].concat(al,['END:VEVENT','END:VCALENDAR']).join('\r\n'))}
+
 /* ---------- worker link ---------- */
 function decJ(t){var f=decS(t).split('\t');if(f[0]!=='v3')throw 0;return{w:f[1],o:f[2],id:f[3],title:f[4],details:f[5],meet:f[6],person:f[7],date:ex(f[8]),time:f[9],amt:f[10],p:f[11]==='1',cf:f[12]==='1',rc:f[13]==='1'}}
 function workerMode(j){
  $('app').classList.add('hid');var m=$('wpage');m.classList.remove('hid');
  var key='wt4-w-'+j.id,st=load(key,null)||{c:j.cf,r:j.rc};
+ if(j.rc)st.r=true;
  var code=function(k,v){return encS(JSON.stringify({i:j.id,k:k,v:v?1:0}))};
  var msg=function(k,v){var L={c1:j.w+' has confirmed the study "'+j.title+'" on '+fmtDate(j.date)+' at '+j.time+'.',c0:j.w+' has cancelled the confirmation for "'+j.title+'".',r1:j.w+' has received the money: KSh '+(j.amt||0)+' for "'+j.title+'".',r0:j.w+' says the payment for "'+j.title+'" is not received yet.'};return L[k+(v?1:0)]+'\nTap to update your app: '+base()+'#c='+code(k,v)};
  function draw(){var mu=safeUrl(j.meet);
@@ -186,9 +198,12 @@ function workerMode(j){
   '<div class="wrow"><div class="ic">&#128176;</div><div><b>Amount you will be paid</b>KSh '+esc(j.amt||0)+' &nbsp;'+(j.p?'<span class="badge b-ok">Payment sent</span>':'<span class="badge b-wait">Pending</span>')+'</div></div>'+
   (mu?'<div style="margin:14px 0 4px"><a class="btn" href="'+esc(mu)+'" target="_blank" rel="noopener">&#128279; Join the study meeting</a></div>':'')+
   '<label class="wtick"><input type="checkbox" class="tk" data-k="c"'+(st.c?' checked':'')+'> I confirm this study</label>'+
-  '<label class="wtick'+(j.p||st.r?'':' off')+'"><input type="checkbox" class="tk" data-k="r"'+(st.r?' checked':'')+(j.p||st.r?'':' disabled')+'> I have received my payment</label>'+
+  '<label class="wtick'+(j.p||st.r?'':' off')+'"><input type="checkbox" class="tk" data-k="r"'+(st.r?' checked':'')+(j.p&&!st.r?'':' disabled')+'> I have received my payment</label>'+
+  (st.r?'<button class="btn sm ghost" data-again="1">Send receipt again</button> ':'')+'<button class="btn sm" data-cal="1">\u23F0 Add reminders to my calendar</button>'+
   '<p class="mut" style="text-align:center;margin:14px 0 0">'+(st.c?'Thank you! Your confirmation was sent.':'Tick the box to confirm. WhatsApp opens, just tap Send.')+'</p></div></div>'}
- m.onchange=function(e){var k=e.target.getAttribute('data-k');if(!k)return;st[k]=e.target.checked;put(key,st);draw();openWA(j.o,msg(k,e.target.checked))};
+ var set=function(k,v){st[k]=v;put(key,st);draw();openWA(j.o,msg(k,v))};
+ m.onchange=function(e){var k=e.target.getAttribute('data-k');if(!k)return;var v=e.target.checked;if(k==='r'){draw();ask('Confirm you received KSh '+(j.amt||0)+'?','This tick cannot be removed.',function(){set('r',true)})}else set(k,v)};
+ m.onclick=function(e){if(e.target.getAttribute('data-again'))openWA(j.o,msg('r',true));if(e.target.getAttribute('data-cal'))ics(j)};
  draw();
 }
 
@@ -208,11 +223,12 @@ function jobMsg(s){return ['Hello '+s.worker+',','You have a scheduled study.','
 function sendSched(id){var s=sched.filter(function(x){return x.id===id})[0],w=s&&wByName(s.worker);if(!w){toast('Worker not found');return}s.sent=true;save();openWA(waNum(w.phone),jobMsg(s));render()}
 function togglePaid(id,on){var s=sched.filter(function(x){return x.id===id})[0];s.paid=on;save();render();var w=wByName(s.worker);if(on&&w&&!IN_CLAUDE)openWA(waNum(w.phone),'Hello '+s.worker+', I have paid you KSh '+(s.amt||0)+' for "'+s.title+'". Thank you for participating in this study.\nPlease open your link and tick Received:\n'+jobLink(s))}
 function applyConf(tok){var i=tok.indexOf('#c=');if(i>-1)tok=tok.slice(i+3);var o=JSON.parse(decS(tok));var s=sched.filter(function(x){return x.id===o.i})[0];if(!s)throw 0;
- if(o.k==='c')s.confirmed=!!o.v;else s.received=!!o.v;save();render();
+ var f=o.k==='c'?'confirmed':'received';if(f==='received'&&s.received)o.v=1;var changed=!!s[f]!==!!o.v;s[f]=!!o.v;if(s.received)s.paid=true;save();render();
  var t=o.k==='c'?(o.v?s.worker+' has confirmed':s.worker+' cancelled the confirmation'):(o.v?s.worker+' has received the money':s.worker+' says the payment is not received yet');
+ if(changed)notify(t+': '+s.title);
  showPop(o.v?'\u2705':'\u2139\uFE0F',t,s.title+' \u00B7 '+fmtDate(s.date)+' '+s.time)}
 
-function show(t){document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-s')===t)});['home','work','sched','wk'].forEach(function(x){$('sec_'+x).classList.toggle('on',x===t)})}
+function show(t){document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-s')===t)});['home','work','sched','wk','iq'].forEach(function(x){$('sec_'+x).classList.toggle('on',x===t)})}
 document.querySelectorAll('#nav button').forEach(function(b){b.onclick=function(){show(b.getAttribute('data-s'))}});
 
 function renderHome(){
@@ -222,21 +238,28 @@ function renderHome(){
  $('stats').innerHTML=S.map(function(x){return '<div class="stat"><i>'+x[0]+'</i><b>'+x[2]+'</b><span>'+x[1]+'</span></div>'}).join('');
  var up=sched.filter(function(s){return s.date>=today()}).sort(function(a,b){return (a.date+a.time)<(b.date+b.time)?-1:1}).slice(0,5);
  $('upc').innerHTML=up.length?up.map(function(s){return '<div class="job'+(s.confirmed?' done':'')+'"><div class="jh"><div><h3>'+esc(s.title)+'</h3><div class="mut">\uD83D\uDC77 '+esc(s.worker)+' \u00B7 \uD83D\uDC64 '+esc(s.person||'-')+'</div></div><div>'+(s.confirmed?'<span class="badge b-ok">Confirmed</span>':'<span class="badge b-wait">Awaiting confirmation</span>')+'</div></div><div class="mut" style="margin-top:6px">\uD83D\uDCC5 '+esc(fmtDate(s.date))+' \u00B7 \uD83D\uDD52 '+esc(s.time)+'</div></div>'}).join(''):'<div class="empty">\uD83C\uDF1E Nothing coming up. Schedule a work in the Schedule tab.</div>';
- $('gl').innerHTML=wk.length?wk.map(function(x){var L=sched.filter(function(s){return s.worker===x.name}),t=sumAmt(L),p=sumAmt(L.filter(function(s){return s.paid}));return '<tr><td><b>'+esc(x.name)+'</b></td><td>'+L.length+'</td><td>'+L.filter(function(s){return s.confirmed}).length+'</td><td>KSh '+t+'</td><td>KSh '+p+'</td><td>KSh '+(t-p)+'</td></tr>'}).join(''):'<tr><td colspan="6" class="empty">No workers yet.</td></tr>';
+ $('gl').innerHTML=wk.length?wk.map(function(x){var L=sched.filter(function(s){return s.worker===x.name}),t=sumAmt(L),p=sumAmt(L.filter(function(s){return s.paid}));return '<tr><td><b>'+esc(x.name)+'</b></td><td>'+work.filter(function(r){return r.by===x.name}).length+'</td><td>'+L.length+'</td><td>'+L.filter(function(s){return s.confirmed}).length+'</td><td>KSh '+t+'</td><td>KSh '+p+'</td><td>KSh '+(t-p)+'</td></tr>'}).join(''):'<tr><td colspan="7" class="empty">No workers yet.</td></tr>';
 }
+function fillBy(v){var n=wk.map(function(w){return w.name});if(v&&n.indexOf(v)<0)n.push(v);$('f_by').innerHTML='<option value="">Choose worker</option>'+n.map(function(x){return '<option>'+esc(x)+'</option>'}).join('');$('f_by').value=v||''}
+function renderSal(){var M={};sched.forEach(function(s){var m=String(s.date).slice(0,7),o=M[m]=M[m]||{};(o[s.worker]=o[s.worker]||[]).push(s)});
+ var row=function(a,b,L,bold){var t=sumAmt(L),p=sumAmt(L.filter(function(s){return s.paid})),c=[a,b,'KSh '+t,'KSh '+p,'KSh '+(t-p)];return '<tr>'+c.map(function(x){return '<td>'+(bold?'<b>'+x+'</b>':x)+'</td>'}).join('')+'</tr>'};
+ $('sal').innerHTML=Object.keys(M).sort().reverse().map(function(m){var n=m?new Date(m+'-01T00:00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'}):'No date';return Object.keys(M[m]).map(function(w){return row(esc(n),esc(w),M[m][w])}).join('')+row(esc(n),'Total salary',sched.filter(function(s){return String(s.date).slice(0,7)===m}),1)}).join('')||'<tr><td colspan="5" class="empty">No scheduled work yet.</td></tr>'}
 function renderWork(){
+ fillBy($('f_by').value);
  var q=$('q').value.toLowerCase(),fs=$('fs').value,fp=$('fp').value;
- var L=work.filter(function(r){return (r.name+' '+(r.job||'')+' '+(r.title||'')).toLowerCase().indexOf(q)>-1&&(!fs||r.status===fs)&&(!fp||r.pay===fp)}).sort(function(a,b){return a.no-b.no});
- $('wrows').innerHTML=L.length?L.map(function(r){return '<tr><td><b>'+r.no+'</b></td><td>'+esc(r.name)+'</td><td>'+esc(r.job||'-')+'</td><td>'+esc(r.title||'-')+'</td><td>'+(r.email?'<a href="mailto:'+esc(r.email)+'">'+esc(r.email)+'</a>':'-')+'</td><td>'+esc(r.date)+'</td><td>'+(r.amount?'$'+esc(r.amount):'-')+'</td><td><span class="badge '+(r.status==='Completed'?'b-ok':'b-bad')+'">'+esc(r.status)+'</span></td><td class="c"><input type="checkbox" class="tk" data-t="'+esc(r.id)+'"'+(r.pay==='Paid'?' checked':'')+' title="Tick when paid"></td><td class="nw"><button class="btn sm ghost" data-e="'+esc(r.id)+'">Edit</button> <button class="btn sm ghost" data-d="'+esc(r.id)+'">\uD83D\uDDD1</button></td></tr>'}).join(''):'<tr><td colspan="10" class="empty">\uD83D\uDCED No work recorded yet.</td></tr>';
+ var L=work.filter(function(r){return (r.name+' '+(r.job||'')+' '+(r.title||'')+' '+(r.by||'')).toLowerCase().indexOf(q)>-1&&(!fs||r.status===fs)&&(!fp||r.pay===fp)}).sort(function(a,b){return String(b.date).localeCompare(String(a.date))||a.no-b.no});
+ var head=function(r,i){var m=String(r.date).slice(0,7);if(i&&String(L[i-1].date).slice(0,7)===m)return '';var g=L.filter(function(x){return String(x.date).slice(0,7)===m}),sm=function(p){return g.filter(function(x){return p?x.pay==='Paid':x.pay!=='Paid'&&x.status==='Completed'}).reduce(function(n,x){return n+(+x.amount||0)},0)};
+  return '<tr><th colspan="11">'+(m?esc(new Date(m+'-01T00:00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'})):'No date')+' \u00B7 '+g.length+' work \u00B7 Total $'+g.reduce(function(n,x){return n+(+x.amount||0)},0)+' \u00B7 Paid $'+sm(true)+' \u00B7 Unpaid $'+sm(false)+'</th></tr>'};
+ $('wrows').innerHTML=L.length?L.map(function(r,i){return head(r,i)+'<tr><td><b>'+r.no+'</b></td><td>'+esc(r.name)+'</td><td>'+esc(r.job||'-')+'</td><td>'+esc(r.title||'-')+'</td><td>'+(r.email?'<a href="mailto:'+esc(r.email)+'">'+esc(r.email)+'</a>':'-')+'</td><td>'+esc(r.by||'-')+'</td><td>'+esc(r.date)+'</td><td>'+(r.amount?'$'+esc(r.amount):'-')+'</td><td><span class="badge '+(r.status==='Completed'?'b-ok':'b-bad')+'">'+esc(r.status)+'</span></td><td class="c"><input type="checkbox" class="tk" data-t="'+esc(r.id)+'"'+(r.pay==='Paid'?' checked':'')+' title="Tick when paid"></td><td class="nw"><button class="btn sm ghost" data-e="'+esc(r.id)+'">Edit</button> <button class="btn sm ghost" data-d="'+esc(r.id)+'">\uD83D\uDDD1</button></td></tr>'}).join(''):'<tr><td colspan="11" class="empty">\uD83D\uDCED No work recorded yet.</td></tr>';
 }
 function schedCard(s){
  var st=[s.confirmed?'<span class="badge b-ok">Confirmed</span>':(s.sent?'<span class="badge b-wait">Sent, awaiting confirmation</span>':'<span class="badge b-info">Not sent yet</span>'),s.paid?'<span class="badge b-ok">Paid</span>':'<span class="badge b-wait">Unpaid</span>',s.received?'<span class="badge b-ok">Money received</span>':''].join(' ');
  var mu=safeUrl(s.meet);
  return '<div class="job'+(s.confirmed&&s.paid?' done':'')+'"><div class="jh"><div><h3>'+esc(s.title)+'</h3><div class="mut">\uD83D\uDC77 '+esc(s.worker)+' \u00B7 \uD83D\uDC64 '+esc(s.person||'-')+'</div></div><div>'+st+'</div></div>'+
  '<div class="jb"><div>\uD83D\uDCC5 '+esc(fmtDate(s.date))+' \u00B7 \uD83D\uDD52 '+esc(s.time)+'</div><div>\uD83D\uDCB0 KSh '+esc(s.amt||0)+'</div>'+(mu?'<div>\uD83D\uDD17 <a href="'+esc(mu)+'" target="_blank" rel="noopener">'+esc(mu)+'</a></div>':'')+(s.details?'<div class="det">'+esc(s.details)+'</div>':'')+'</div>'+
- '<div class="jf"><label class="tick"><input type="checkbox" class="tk" data-sp="'+esc(s.id)+'"'+(s.paid?' checked':'')+'> Paid</label><span class="sp"></span>'+
+ '<div class="jf"><label class="tick"><input type="checkbox" class="tk" data-sp="'+esc(s.id)+'"'+(s.paid?' checked':'')+(s.received?' disabled':'')+'> Paid</label><span class="sp"></span>'+
  (IN_CLAUDE?'':'<button class="btn sm wa" data-send="'+esc(s.id)+'">\uD83D\uDCE4 Send to worker</button><button class="btn sm ghost" data-copy="'+esc(s.id)+'">\uD83D\uDD17 Copy link</button><button class="btn sm ghost" data-prev="'+esc(s.id)+'">\uD83D\uDC41 Preview</button>')+
- '<button class="btn sm ghost" data-se="'+esc(s.id)+'">Edit</button><button class="btn sm ghost" data-sd="'+esc(s.id)+'">\uD83D\uDDD1</button></div></div>'
+ '<button class="btn sm ghost" data-cal="'+esc(s.id)+'">\u23F0 Remind me</button><button class="btn sm ghost" data-se="'+esc(s.id)+'">Edit</button><button class="btn sm ghost" data-sd="'+esc(s.id)+'">\uD83D\uDDD1</button></div></div>'
 }
 function renderSched(){
  var sel=$('s_worker'),cur=sel.value;sel.innerHTML=wk.length?wk.map(function(w){return '<option>'+esc(w.name)+'</option>'}).join(''):'<option value="">Add a worker first</option>';sel.value=cur;if(!sel.value&&wk[0])sel.value=wk[0].name;
@@ -246,20 +269,20 @@ function renderSched(){
 }
 function renderWorkers(){
  $('o_phone').value=owner;
- $('krows').innerHTML=wk.length?wk.map(function(w){var L=sched.filter(function(s){return s.worker===w.name}),t=sumAmt(L),p=sumAmt(L.filter(function(s){return s.paid}));return '<tr><td><b>'+esc(w.name)+'</b></td><td><a href="tel:'+esc(w.phone)+'">'+esc(w.phone)+'</a></td><td>'+L.length+'</td><td>KSh '+t+'</td><td>KSh '+(t-p)+'</td><td class="nw"><button class="btn sm ghost" data-ke="'+esc(w.id)+'">Edit</button> <button class="btn sm ghost" data-kd="'+esc(w.id)+'">\uD83D\uDDD1</button></td></tr>'}).join(''):'<tr><td colspan="6" class="empty">\uD83D\uDC77 No workers yet. Add the first one above.</td></tr>';
+ $('krows').innerHTML=wk.length?wk.map(function(w){var L=sched.filter(function(s){return s.worker===w.name}),t=sumAmt(L),p=sumAmt(L.filter(function(s){return s.paid}));return '<tr><td><b>'+esc(w.name)+'</b></td><td><a href="tel:'+esc(w.phone)+'">'+esc(w.phone)+'</a></td><td>'+L.length+'</td><td>KSh '+t+'</td><td>KSh '+(t-p)+'</td><td class="c"><input type="checkbox" class="tk" data-kp="'+esc(w.id)+'" title="Tick when you have paid this worker"'+(L.length&&L.every(function(s){return s.paid})?' checked':'')+(L.length?'':' disabled')+'></td><td class="nw"><button class="btn sm ghost" data-ke="'+esc(w.id)+'">Edit</button> <button class="btn sm ghost" data-kd="'+esc(w.id)+'">\uD83D\uDDD1</button></td></tr>'}).join(''):'<tr><td colspan="7" class="empty">\uD83D\uDC77 No workers yet. Add the first one above.</td></tr>';
 }
-function render(){renderHome();renderWork();renderSched();renderWorkers()}
+function render(){renderHome();renderSal();renderWork();renderSched();renderWorkers();renderIQ()}
 
 /* work */
 function resetWork(){editW=null;$('wf').reset();$('f_date').value=today();$('wsave').textContent='Add work';$('wft').innerHTML='&#10133; Add new work';$('wcancel').hidden=true}
 $('wcancel').onclick=resetWork;
-$('wf').onsubmit=function(e){e.preventDefault();var o={name:$('f_name').value.trim(),job:$('f_job').value.trim(),title:$('f_title').value.trim(),email:$('f_email').value.trim(),date:$('f_date').value,amount:$('f_amt').value,status:$('f_stat').value,pay:$('f_paid').checked?'Paid':'Not paid'};
+$('wf').onsubmit=function(e){e.preventDefault();var o={name:$('f_name').value.trim(),job:$('f_job').value.trim(),title:$('f_title').value.trim(),email:$('f_email').value.trim(),by:$('f_by').value,date:$('f_date').value,amount:$('f_amt').value,status:$('f_stat').value,pay:$('f_paid').checked?'Paid':'Not paid'};
  if(editW){work=work.map(function(r){return String(r.id)===editW?Object.assign({},r,o):r});toast('Work updated')}
  else{work.push(Object.assign({id:uid(),no:work.reduce(function(m,r){return Math.max(m,r.no||0)},0)+1},o));toast('Work added')}
  save();resetWork();render()};
 $('wrows').onchange=function(e){var id=e.target.getAttribute('data-t');if(!id)return;work=work.map(function(r){return String(r.id)===id?Object.assign({},r,{pay:e.target.checked?'Paid':'Not paid'}):r});save();render()};
 $('wrows').onclick=function(e){var b=e.target.closest('button');if(!b)return;var id=b.getAttribute('data-e')||b.getAttribute('data-d');var r=work.filter(function(x){return String(x.id)===id})[0];if(!r)return;
- if(b.getAttribute('data-e')){editW=String(r.id);$('f_name').value=r.name;$('f_job').value=r.job||'';$('f_title').value=r.title||'';$('f_email').value=r.email||'';$('f_date').value=r.date;$('f_amt').value=r.amount||'';$('f_stat').value=r.status;$('f_paid').checked=r.pay==='Paid';$('wsave').textContent='Update';$('wft').textContent='Edit work no. '+r.no;$('wcancel').hidden=false;try{window.scrollTo({top:0,behavior:'smooth'})}catch(x){}}
+ if(b.getAttribute('data-e')){editW=String(r.id);$('f_name').value=r.name;$('f_job').value=r.job||'';$('f_title').value=r.title||'';$('f_email').value=r.email||'';fillBy(r.by);$('f_date').value=r.date;$('f_amt').value=r.amount||'';$('f_stat').value=r.status;$('f_paid').checked=r.pay==='Paid';$('wsave').textContent='Update';$('wft').textContent='Edit work no. '+r.no;$('wcancel').hidden=false;try{window.scrollTo({top:0,behavior:'smooth'})}catch(x){}}
  else ask('Delete this record?','Work no. '+r.no+' will be removed.',function(){work=work.filter(function(x){return String(x.id)!==id});save();render();toast('Deleted')})};
 ['q','fs','fp'].forEach(function(i){$(i).oninput=renderWork});
 
@@ -268,11 +291,12 @@ function resetSched(){editS=null;$('sf').reset();$('s_date').value=today();$('ss
 $('scancel').onclick=resetSched;
 $('sf').onsubmit=function(e){e.preventDefault();if(!$('s_worker').value){toast('Add a worker first');return}
  var o={worker:$('s_worker').value,title:$('s_title').value.trim(),person:$('s_person').value.trim(),date:$('s_date').value,time:$('s_time').value,amt:$('s_amt').value,meet:$('s_meet').value.trim(),details:$('s_details').value.trim()};
- if(editS){sched=sched.map(function(s){return s.id===editS?Object.assign({},s,o):s});toast('Schedule updated')}else{sched.push(Object.assign({id:uid()},o));toast('Scheduled. Tap Send to worker.')}
+ if(editS){sched=sched.map(function(s){return s.id===editS?Object.assign({},s,o,s.date+s.time!==o.date+o.time?{rem:{}}:{}):s});toast('Schedule updated')}else{sched.push(Object.assign({id:uid()},o));toast('Scheduled. Tap Send to worker.')}
  save();resetSched();render()};
 $('slist').onchange=function(e){var id=e.target.getAttribute('data-sp');if(id)togglePaid(id,e.target.checked)};
-$('slist').onclick=function(e){var b=e.target.closest('button');if(!b)return;var id=b.getAttribute('data-send')||b.getAttribute('data-copy')||b.getAttribute('data-prev')||b.getAttribute('data-se')||b.getAttribute('data-sd');var s=sched.filter(function(x){return x.id===id})[0];if(!s)return;
- if(b.getAttribute('data-send'))sendSched(id);
+$('slist').onclick=function(e){var b=e.target.closest('button');if(!b)return;var id=b.getAttribute('data-send')||b.getAttribute('data-copy')||b.getAttribute('data-prev')||b.getAttribute('data-se')||b.getAttribute('data-sd')||b.getAttribute('data-cal');var s=sched.filter(function(x){return x.id===id})[0];if(!s)return;
+ if(b.getAttribute('data-cal'))ics(s);
+ else if(b.getAttribute('data-send'))sendSched(id);
  else if(b.getAttribute('data-copy')){var l=jobLink(s);if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(l).then(function(){toast('Link copied')}).catch(function(){prompt('Copy this link:',l)});else prompt('Copy this link:',l)}
  else if(b.getAttribute('data-prev'))window.open(jobLink(s),'_blank');
  else if(b.getAttribute('data-se')){editS=id;$('s_worker').value=s.worker;$('s_title').value=s.title;$('s_person').value=s.person||'';$('s_date').value=s.date;$('s_time').value=s.time;$('s_amt').value=s.amt||'';$('s_meet').value=s.meet||'';$('s_details').value=s.details||'';$('ssave').textContent='Update schedule';$('sft').textContent='Edit schedule';$('scancel').hidden=false;try{window.scrollTo({top:0,behavior:'smooth'})}catch(x){}}
@@ -283,26 +307,64 @@ $('cf').onsubmit=function(e){e.preventDefault();try{applyConf($('cc').value.trim
 function resetWorker(){editK=null;$('kf').reset();$('ksave').textContent='Add worker';$('kft').innerHTML='&#128119; Add a worker';$('kcancel').hidden=true}
 $('kcancel').onclick=resetWorker;
 $('kf').onsubmit=function(e){e.preventDefault();var nm=$('k_name').value.trim(),ph=$('k_phone').value.trim();
- if(editK){var old=wk.filter(function(w){return String(w.id)===editK})[0];if(nm!==old.name)sched.forEach(function(s){if(s.worker===old.name)s.worker=nm});wk=wk.map(function(w){return String(w.id)===editK?{id:w.id,name:nm,phone:ph}:w});toast('Worker updated')}
+ if(editK){var old=wk.filter(function(w){return String(w.id)===editK})[0];if(nm!==old.name)sched.forEach(function(s){if(s.worker===old.name)s.worker=nm});if(nm!==old.name)work.forEach(function(r){if(r.by===old.name)r.by=nm});wk=wk.map(function(w){return String(w.id)===editK?{id:w.id,name:nm,phone:ph}:w});toast('Worker updated')}
  else{wk.push({id:uid(),name:nm,phone:ph});toast('Worker added')}
  save();resetWorker();render()};
 $('krows').onclick=function(e){var b=e.target.closest('button');if(!b)return;var id=b.getAttribute('data-ke')||b.getAttribute('data-kd');var w=wk.filter(function(x){return String(x.id)===id})[0];if(!w)return;
  if(b.getAttribute('data-ke')){editK=String(w.id);$('k_name').value=w.name;$('k_phone').value=w.phone;$('ksave').textContent='Save changes';$('kft').textContent='Edit worker';$('kcancel').hidden=false;try{window.scrollTo({top:0,behavior:'smooth'})}catch(x){}}
  else ask('Remove '+w.name+'?','Scheduled jobs for this worker stay in your list.',function(){wk=wk.filter(function(x){return String(x.id)!==id});save();render();toast('Worker removed')})};
+$('krows').onchange=function(e){var id=e.target.getAttribute('data-kp');if(!id)return;var on=e.target.checked,w=wk.filter(function(x){return String(x.id)===id})[0];if(!w)return;
+ var L=sched.filter(function(s){return s.worker===w.name&&!!s.paid!==on&&!s.received}),t=sumAmt(L);renderWorkers();
+ ask(on?'Mark '+w.name+' as paid?':'Mark '+w.name+' as not paid?',L.length+' job(s), KSh '+t,function(){L.forEach(function(s){s.paid=on});save();render();
+  if(on&&!IN_CLAUDE)openWA(waNum(w.phone),'Hello '+w.name+', I have paid you KSh '+t+'. Please open each link and tick Received:\n'+L.map(function(s){return s.title+': '+jobLink(s)}).join('\n'))})};
 $('of').onsubmit=function(e){e.preventDefault();owner=$('o_phone').value.trim();save();toast('Number saved')};
 
 /* backup */
-$('bexp').onclick=function(){dl('work-tracker-backup-'+today()+'.json',JSON.stringify({work:work,schedules:sched,workers:wk,owner:owner},null,1))};
+$('bexp').onclick=function(){dl('work-tracker-backup-'+today()+'.json',JSON.stringify({work:work,schedules:sched,workers:wk,owner:owner,survey:iq},null,1))};
 $('bcsv').onclick=function(){var q=function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'};var rows=work.slice().sort(function(a,b){return a.no-b.no});
- dl('work-log-'+today()+'.csv','\ufeff'+['No,Researcher,Work,Work title,Work email,Date,Amount (USD),Status,Payment'].concat(rows.map(function(r){return [r.no,r.name,r.job,r.title,r.email,r.date,r.amount,r.status,r.pay].map(q).join(',')})).join('\r\n'))};
+ dl('work-log-'+today()+'.csv','\ufeff'+['No,Researcher,Work,Work title,Work email,Done by,Date,Amount (USD),Status,Payment'].concat(rows.map(function(r){return [r.no,r.name,r.job,r.title,r.email,r.by,r.date,r.amount,r.status,r.pay].map(q).join(',')})).join('\r\n'))};
 $('bimp').onchange=function(){var f=this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){try{var o=JSON.parse(rd.result);if(!Array.isArray(o.work))throw 0;
- ask('Restore this backup?','Your current records will be replaced.',function(){work=o.work;sched=Array.isArray(o.schedules)?o.schedules:[];wk=Array.isArray(o.workers)?o.workers:[];owner=o.owner||owner;save();render();toast('Backup restored')})}catch(e){toast('That file is not a valid backup')}};rd.readAsText(f);this.value=''};
+ ask('Restore this backup?','Your current records will be replaced.',function(){work=o.work;sched=Array.isArray(o.schedules)?o.schedules:[];wk=Array.isArray(o.workers)?o.workers:[];owner=o.owner||owner;if(o.survey){iq=o.survey;saveIQ()}save();render();toast('Backup restored')})}catch(e){toast('That file is not a valid backup')}};rd.readAsText(f);this.value=''};
+
+/* notifications */
+var notes=load('wt4-notes',[]);
+function badge(){var n=notes.filter(function(x){return !x.seen}).length;$('bell').innerHTML='\uD83D\uDD14 '+(n?'<span class="num">'+n+'</span>':'0');try{if(navigator.setAppBadge){n?navigator.setAppBadge(n):navigator.clearAppBadge()}}catch(e){}}
+function notify(text){notes.unshift({t:text,seen:false});notes=notes.slice(0,20);put('wt4-notes',notes);badge();
+ try{if(window.Notification&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(function(g){g.showNotification('Work Tracker',{body:text,icon:'icon-192.png'})})}catch(e){}}
+$('bell').onclick=function(){showPop('\uD83D\uDD14','Notifications',notes.length?notes.slice(0,8).map(function(x){return x.t}).join('\n\n'):'Nothing new.',[{t:'OK'},{t:'Turn on phone alerts',g:1,f:function(){if(window.Notification)Notification.requestPermission();else toast('Alerts are not supported here')}}]);notes.forEach(function(x){x.seen=true});put('wt4-notes',notes);badge()};
+
+/* reminders while the app is open */
+function remind(){var ch=false;sched.forEach(function(s){var m=(new Date(s.date+'T'+s.time)-new Date())/60000;if(!(m>0&&m<=1440))return;
+ var k=m<=30?'m30':m<=60?'h1':'d1';s.rem=s.rem||{};if(s.rem[k])return;s.rem[k]=1;ch=true;
+ var t=(k==='d1'?'Within 1 day':k==='h1'?'Within 1 hour':'Within 30 minutes')+': '+s.title+' ('+s.worker+') on '+fmtDate(s.date)+' at '+s.time;notify(t);showPop('\u23F0','Reminder',t)});if(ch)save()}
+
+/* EXPERT IQ survey */
+var iqNew=function(){return{c:[]}};
+var iq=load('wt4-iq',null);if(!iq){iq={cols:[],rows:[]};for(var i=0;i<50;i++)iq.rows.push(iqNew())}
+var saveIQ=function(){put('wt4-iq',iq)};
+function iqTotals(){var used=iq.rows.filter(function(r){return r.email}),sm=function(p){return used.filter(function(r){return !!r.paid===p}).reduce(function(n,r){return n+(+r.amt||0)},0)};
+ var S=[['Emails entered',used.length],['Emails done',used.filter(function(r){return r.done}).length],['Total paid (USD)','$'+sm(true)],['Total unpaid (USD)','$'+sm(false)]];
+ $('iqstats').innerHTML=S.map(function(x){return '<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>'}).join('')}
+function renderIQ(){
+ var inp=function(i,k,v,t){return '<td><input data-i="'+i+'" data-k="'+k+'" type="'+(t||'text')+'" value="'+esc(v)+'"></td>'};
+ var tick=function(i,k,v){return '<td class="c"><input type="checkbox" class="tk" data-i="'+i+'" data-k="'+k+'"'+(v?' checked':'')+'></td>'};
+ $('iqhead').innerHTML='<tr><th>No.</th><th>Email</th><th>LinkedIn role</th><th>Amount (USD)</th><th class="c">Done</th><th class="c">Paid</th>'+iq.cols.map(function(c,j){return '<th>'+esc(c)+' <button type="button" class="btn sm ghost" data-dc="'+j+'">&times;</button></th>'}).join('')+'<th></th></tr>';
+ $('iqrows').innerHTML=iq.rows.map(function(r,i){return '<tr><td>'+(i+1)+'</td>'+inp(i,'email',r.email,'email')+inp(i,'role',r.role)+inp(i,'amt',r.amt,'number')+tick(i,'done',r.done)+tick(i,'paid',r.paid)+iq.cols.map(function(c,j){return inp(i,'c'+j,r.c[j])}).join('')+'<td><button type="button" class="btn sm ghost" data-dr="'+i+'">\uD83D\uDDD1</button></td></tr>'}).join('');
+ iqTotals()}
+$('iqrows').oninput=function(e){var el=e.target,k=el.getAttribute('data-k');if(!k)return;var r=iq.rows[el.getAttribute('data-i')];if(el.type==='checkbox')r[k]=el.checked;else if(/^c\d/.test(k))r.c[k.slice(1)]=el.value;else r[k]=el.value.trim();saveIQ();iqTotals()};
+$('iqrows').onclick=function(e){var b=e.target.closest('button');if(!b)return;var i=+b.getAttribute('data-dr');ask('Delete row '+(i+1)+'?','',function(){iq.rows.splice(i,1);saveIQ();renderIQ()})};
+$('iqhead').onclick=function(e){var b=e.target.closest('button');if(!b)return;var j=+b.getAttribute('data-dc');ask('Delete column '+iq.cols[j]+'?','Its details will be removed.',function(){iq.cols.splice(j,1);iq.rows.forEach(function(r){r.c.splice(j,1)});saveIQ();renderIQ()})};
+$('addrow').onclick=function(){iq.rows.push(iqNew());saveIQ();renderIQ()};
+$('colf').onsubmit=function(e){e.preventDefault();var n=$('colname').value.trim();if(!n)return;iq.cols.push(n);saveIQ();renderIQ();this.reset()};
+$('iqcsv').onclick=function(){var q=function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'};dl('expert-iq-'+today()+'.csv','\ufeff'+[['Email','LinkedIn role','Amount (USD)','Done','Paid'].concat(iq.cols)].concat(iq.rows.filter(function(r){return r.email}).map(function(r){return [r.email,r.role,r.amt,r.done?'Yes':'No',r.paid?'Yes':'No'].concat(iq.cols.map(function(c,j){return r.c[j]}))})).map(function(a){return a.map(q).join(',')}).join('\r\n'))};
+window.addEventListener('hashchange',function(){if(location.hash.indexOf('#c=')===0||location.hash.indexOf('#j=')===0)location.reload()});
 
 /* start */
 var H=location.hash;
 if(H.indexOf('#j=')===0){try{workerMode(decJ(H.slice(3)))}catch(e){document.body.innerHTML='<p style="padding:24px;font-family:system-ui">This link is not valid. Please ask for a new one.</p>'}}
 else{
- $('f_date').value=today();$('s_date').value=today();render();
+ $('f_date').value=today();$('s_date').value=today();render();badge();remind();setInterval(remind,30000);
+ window.addEventListener('storage',function(){work=load('wt4-work',[]);sched=load('wt4-sched',[]);wk=load('wt4-workers',[]);notes=load('wt4-notes',[]);iq=load('wt4-iq',iq);render();badge()});
  if(H.indexOf('#c=')===0){try{applyConf(H)}catch(e){toast('That confirmation link is not valid')}try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 }
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
