@@ -88,14 +88,14 @@ td.c,th.c{text-align:center}.nw{white-space:nowrap}
 #sec_iq th{position:sticky;top:0;z-index:2;background:#7f1d1d;color:#fff;border-right:1px solid #ffffff33;height:40px}
 #sec_iq thead tr+tr th{top:40px;background:#9a3412}
 #sec_iq td{border-right:1px solid var(--bd)}#sec_iq tbody tr:nth-child(even){background:#fff7ed}#sec_iq tbody tr:hover{background:#fef3c7}
-#sec_iq tfoot td{position:sticky;bottom:0;z-index:2;background:#7f1d1d;color:#fff;font-weight:700;border-right:1px solid #ffffff33;border-bottom:0}#sec_iq tfoot small{font-weight:600;color:#fde68a}#sec_iq tbody#iqsum tr:last-child td{background:#fde68a;font-weight:800}#sec_iq .stat.pd{background:#dcfce7}#sec_iq .stat.pn{background:#fef3c7}#sec_iq .stat.pd b,#sec_iq .stat.pn b{font-size:1.8rem}
+#sec_iq tbody#iqsum tr:last-child td{background:#fde68a;font-weight:800}#sec_iq .stat.pd{background:#dcfce7}#sec_iq .stat.pn{background:#fef3c7}#sec_iq .stat.pd b,#sec_iq .stat.pn b{font-size:1.8rem}
 </style>
 </head>
 <body>
 <div id="app">
 <div class="hero"><div class="row">
  <div class="brand"><div class="logo">$</div><div><h1>Work Tracker</h1><small>Work, schedules, workers and payments</small></div></div>
- <div class="tools"><button type="button" id="bell">&#128276; 0</button><button type="button" id="bexp">&#128190; Save backup</button><button type="button" id="bcsv">&#128196; Export work (CSV)</button><label>&#128260; Restore backup<input id="bimp" type="file" accept=".json,application/json" hidden></label></div>
+ <div class="tools"><button type="button" id="bell">&#128276; 0</button><button type="button" id="block">&#128274; Lock</button><button type="button" id="bexp">&#128190; Save backup</button><button type="button" id="bcsv">&#128196; Export work (CSV)</button><label>&#128260; Restore backup<input id="bimp" type="file" accept=".json,application/json" hidden></label></div>
 </div></div>
 <div class="wrap">
 <div class="nav" id="nav"><button class="on" data-s="home">&#127968; Home</button><button data-s="work">&#128203; Work</button><button data-s="sched">&#128197; Schedule</button><button data-s="wk">&#128119; Workers</button><button data-s="iq">&#128231; EXPERT IQ</button></div>
@@ -124,6 +124,7 @@ td.c,th.c{text-align:center}.nw{white-space:nowrap}
   </div>
   <div class="bar"><button class="btn" id="wsave" type="submit">Add work</button><button class="btn ghost" id="wcancel" type="button" hidden>Cancel</button></div>
  </form>
+ <form class="card" id="pf"><h2>&#128228; Send worker payment statement</h2><div class="grid"><label class="f">Worker<select id="p_worker"></select></label><label class="f">Month (leave empty for all months)<input id="p_mon" type="month"></label></div><div class="bar"><button class="btn wa" type="submit">Send to worker</button><button class="btn ghost" type="button" id="pprev">Preview</button><span class="mut" id="pnote"></span></div><p class="mut" style="margin:10px 0 0">The worker opens the link and sees the work you paid him for (the Worker payment amounts from the Work tab), what is paid and his balance. Send again after you change something.</p></form>
  <div class="card"><h2>&#128203; Work records</h2>
   <div class="filters"><input id="q" placeholder="&#128269; Search researcher, work, title or worker..."><select id="fs"><option value="">All status</option><option>Completed</option><option>Disqualified</option></select><select id="fp"><option value="">All payments</option><option>Paid</option><option>Not paid</option></select></div>
   <div class="tw"><table><thead><tr><th>No.</th><th>Researcher</th><th>Work</th><th>Work title</th><th>Work email</th><th>Done by</th><th>Worker pay (KSh)</th><th class="c">Worker paid</th><th>Date</th><th>Amount (USD)</th><th>Status</th><th class="c">Paid</th><th></th></tr></thead><tbody id="wrows"></tbody></table></div>
@@ -154,7 +155,7 @@ td.c,th.c{text-align:center}.nw{white-space:nowrap}
  <div class="card"><h2>&#128101; Workers</h2><div class="tw"><table style="min-width:560px"><thead><tr><th>Name</th><th>Phone</th><th>Jobs</th><th>Total (KES)</th><th>Balance (KES)</th><th class="c">Paid</th><th></th></tr></thead><tbody id="krows"></tbody></table></div></div>
 </div>
 </div>
-<div class="sec" id="sec_iq"><div class="stats" id="iqstats"></div><div class="card"><h2>Total work done per $ column</h2><div class="tw"><table style="min-width:420px"><thead><tr><th>Column</th><th class="c">Total emails done</th><th>Pending amount</th><th>Paid amount</th></tr></thead><tbody id="iqsum"></tbody></table></div></div><div class="card"><h2>EXPERT IQ survey</h2>
+<div class="sec" id="sec_iq"><div class="stats" id="iqstats"></div><div class="card"><h2>Survey totals per $ amount</h2><div class="tw"><table style="min-width:760px"><thead><tr><th>Survey</th><th class="c">Emails done</th><th>Total amount</th><th>Pending amount</th><th>Paid amount</th><th>Redeemed</th><th>Not redeemed (balance)</th></tr></thead><tbody id="iqsum"></tbody></table></div></div><div class="card"><h2>EXPERT IQ survey</h2>
 <form class="bar" id="colf" style="margin:0 0 12px"><button type="button" class="btn" id="addrow">Add row</button><input id="colname" type="number" min="1" placeholder="Dollar amount, e.g. 60" style="width:180px"><button class="btn ghost" type="submit">Add $ column</button><button type="button" class="btn ghost" id="iqcsv">Export CSV</button></form>
 <div class="tw" style="max-height:65vh;overflow:auto"><table><thead id="iqhead"></thead><tbody id="iqrows"></tbody></table></div></div></div>
 </div>
@@ -163,6 +164,7 @@ td.c,th.c{text-align:center}.nw{white-space:nowrap}
 <div class="hid wpage" id="wpage"></div>
 <div id="pop" class="ovl hid"><div class="dlg"><div class="em" id="pe"></div><h2 id="pt"></h2><p id="ps"></p><div class="dbtn" id="pb"></div></div></div>
 <div id="toast"></div>
+<div id="lock" class="ovl hid" style="z-index:100;background:linear-gradient(135deg,#7f1d1d,#ea580c)"><div class="dlg"><div class="em">&#128274;</div><h2>Work Tracker</h2><p>Enter your password to open</p><form id="lf"><input id="lpw" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Password" style="text-align:center;font-size:1.1rem;letter-spacing:3px"><div class="mut" id="lerr" style="min-height:22px;margin:6px 0;color:#b91c1c"></div><label class="tick" style="justify-content:center;margin-bottom:12px"><input type="checkbox" class="tk" id="lkeep"> Keep me unlocked on this device</label><div><button class="btn" type="submit">Unlock</button></div></form></div></div>
 <script>
 var IN_CLAUDE=!!window.claude;
 var $=function(i){return document.getElementById(i)};
@@ -261,7 +263,7 @@ function renderSal(){var M={},all=sched.concat(work.filter(function(r){return +r
 var byMonth=function(a,b){var x=String(a.date).slice(0,7),y=String(b.date).slice(0,7);return y.localeCompare(x)||String(a.date).localeCompare(String(b.date))||a.no-b.no};
 function mno(r,L){var m=String(r.date).slice(0,7);return (L||work.slice().sort(byMonth)).filter(function(x){return String(x.date).slice(0,7)===m}).indexOf(r)+1}
 function renderWork(){
- fillBy($('f_by').value);
+ fillBy($('f_by').value);var ps=$('p_worker'),pc=ps.value;ps.innerHTML=wk.length?wk.map(function(w){return '<option>'+esc(w.name)+'</option>'}).join(''):'<option value="">Add a worker first</option>';ps.value=pc;if(!ps.value&&wk[0])ps.value=wk[0].name;updStat();
  var q=$('q').value.toLowerCase(),fs=$('fs').value,fp=$('fp').value;
  var L=work.filter(function(r){return (r.name+' '+(r.job||'')+' '+(r.title||'')+' '+(r.by||'')).toLowerCase().indexOf(q)>-1&&(!fs||r.status===fs)&&(!fp||r.pay===fp)}).sort(function(a,b){return byMonth(a,b)});
  var head=function(r,i){var m=String(r.date).slice(0,7);if(i&&String(L[i-1].date).slice(0,7)===m)return '';var g=L.filter(function(x){return String(x.date).slice(0,7)===m}),sm=function(p){return g.filter(function(x){return p?x.pay==='Paid':x.pay!=='Paid'&&x.status==='Completed'}).reduce(function(n,x){return n+(+x.amount||0)},0)};
@@ -360,40 +362,93 @@ var iqNew=function(){return{c:[],n:{}}};
 var iq=load('wt4-iq',null);if(!iq){iq={cols:[],rows:[]};for(var i=0;i<50;i++)iq.rows.push(iqNew())}
 var saveIQ=function(){put('wt4-iq',iq)};
 function iqMig(){if(iq.rates)return;iq.rates=[20,40];iq.rows.forEach(function(r){r.n=r.n||{};var a=+r.amt;if(a>0){if(iq.rates.indexOf(a)<0)iq.rates.push(a);r.n[a]=1}});iq.rates.sort(function(a,b){return a-b});saveIQ()}
-function rowSum(r,paidOnly){return iq.rates.reduce(function(t,a){return t+((r.n||{})[a]&&(!paidOnly||(r.pd||{})[a])?a:0)},0)}
+function rowSum(r,m){return iq.rates.reduce(function(t,a){var ok=(r.n||{})[a]&&(!m||((r.pd||{})[a]&&(m!=='r'||(r.rd||{})[a])));return t+(ok?a:0)},0)}
 function rowDone(r){return rowSum(r)>0}
+function iqCnt(U,a,m){return U.filter(function(r){return (r.n||{})[a]&&(m<1||(r.pd||{})[a])&&(m<2||(r.rd||{})[a])}).length}
 function iqFix(){if(iq.ticks)return;iq.rows.forEach(function(r){r.n=r.n||{};r.pd=r.pd||{};iq.rates.forEach(function(a){r.n[a]=+r.n[a]>0?1:0;if(r.n[a]&&r.paid)r.pd[a]=1})});iq.ticks=1;saveIQ()}
-function iqTotals(){var used=iq.rows.filter(function(r){return r.email}),sum=function(p){return used.reduce(function(n,r){return n+rowSum(r,p)},0)};
- var S=[['Total emails done',used.filter(rowDone).length],['Pending amount','$'+(sum()-sum(true)),'pn'],['Paid amount','$'+sum(true),'pd']];
+function iqTotals(){var used=iq.rows.filter(function(r){return r.email}),sum=function(m){return used.reduce(function(n,r){return n+rowSum(r,m)},0)};
+ var T=sum(),TP=sum(true),TR=sum('r');
+ var S=[['Total emails done',used.filter(rowDone).length],['Pending amount','$'+(T-TP),'pn'],['Paid amount','$'+TP,'pd'],['Redeemed','$'+TR,'pd'],['Not redeemed (balance)','$'+(TP-TR),'pn']];
  $('iqstats').innerHTML=S.map(function(x){return '<div class="stat '+(x[2]||'')+'"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>'}).join('');
- var cnt=function(a,k){return used.filter(function(r){return (r[k]||{})[a]}).length},T=sum(),TP=sum(true);
- var sr=iq.rates.map(function(a){var d=cnt(a,'n'),p=cnt(a,'pd');return '<tr><td><b>$'+a+'</b></td><td class="c"><b>'+d+'</b></td><td>$'+(d-p)*a+'</td><td>$'+p*a+'</td></tr>'}).join('');
- var td=0;iq.rates.forEach(function(a){td+=cnt(a,'n')});
- $('iqsum').innerHTML=(sr||'<tr><td colspan="4" class="empty">No $ columns yet.</td></tr>')+(sr?'<tr><td>TOTAL</td><td class="c">'+td+'</td><td>$'+(T-TP)+'</td><td>$'+TP+'</td></tr>':'');
-
+ var m=function(v,n){return '$'+v+' <span class="mut">('+n+')</span>'},td=0;
+ var sr=iq.rates.map(function(a){var d=iqCnt(used,a,0),p=iqCnt(used,a,1),x=iqCnt(used,a,2);td+=d;return '<tr><td><b>$'+a+'</b></td><td class="c"><b>'+d+'</b></td><td><b>$'+d*a+'</b></td><td>'+m((d-p)*a,d-p)+'</td><td>'+m(p*a,p)+'</td><td>'+m(x*a,x)+'</td><td>'+m((p-x)*a,p-x)+'</td></tr>'}).join('');
+ $('iqsum').innerHTML=(sr||'<tr><td colspan="7" class="empty">No $ columns yet.</td></tr>')+(sr?'<tr><td>TOTAL</td><td class="c">'+td+'</td><td>$'+T+'</td><td>$'+(T-TP)+'</td><td>$'+TP+'</td><td>$'+TR+'</td><td>$'+(TP-TR)+'</td></tr>':'');
  iq.rows.forEach(function(r,i){if(!$('rg'+i))return;var g=rowSum(r),p=rowSum(r,true);$('rg'+i).textContent='$'+g;$('rp'+i).textContent='$'+p;$('rb'+i).textContent='$'+(g-p)})}
 function renderIQ(){iqMig();iqFix();
  var inp=function(i,k,v,t){return '<td><input data-i="'+i+'" data-k="'+k+'" type="'+(t||'text')+'" min="0" value="'+esc(v)+'"></td>'};
  var h=function(t){return '<th rowspan="2">'+t+'</th>'};
- var tick=function(i,k,v){return '<td class="c"><input type="checkbox" class="tk" data-i="'+i+'" data-k="'+k+'"'+(v?' checked':'')+'></td>'};
- $('iqhead').innerHTML='<tr>'+h('No.')+h('Email')+h('LinkedIn role')+iq.rates.map(function(a){return '<th class="c" colspan="2">$'+a+' survey <button type="button" class="btn sm ghost" data-rate="'+a+'">&times;</button></th>'}).join('')+h('Total gained')+h('Paid')+h('Pending')+iq.cols.map(function(c,j){return h(esc(c)+' <button type="button" class="btn sm ghost" data-dc="'+j+'">&times;</button>')}).join('')+h('')+'</tr><tr>'+iq.rates.map(function(){return '<th class="c">Done</th><th class="c">Paid</th>'}).join('')+'</tr>';
- $('iqrows').innerHTML=iq.rows.map(function(r,i){return '<tr><td>'+(i+1)+'</td>'+inp(i,'email',r.email,'email')+inp(i,'role',r.role)+iq.rates.map(function(a){return tick(i,'n'+a,(r.n||{})[a])+tick(i,'p'+a,(r.pd||{})[a])}).join('')+'<td><b id="rg'+i+'"></b></td><td id="rp'+i+'"></td><td id="rb'+i+'"></td>'+iq.cols.map(function(c,j){return inp(i,'c'+j,r.c[j])}).join('')+'<td><button type="button" class="btn sm ghost" data-dr="'+i+'">\uD83D\uDDD1</button></td></tr>'}).join('');
+ var tick=function(i,k,v,dis,tt){return '<td class="c"><input type="checkbox" class="tk" data-i="'+i+'" data-k="'+k+'"'+(tt?' title="'+tt+'"':'')+(v?' checked':'')+(dis?' disabled':'')+'></td>'};
+ $('iqhead').innerHTML='<tr>'+h('No.')+h('Email')+h('LinkedIn role')+iq.rates.map(function(a){return '<th class="c" colspan="3">$'+a+' survey <button type="button" class="btn sm ghost" data-rate="'+a+'">&times;</button></th>'}).join('')+h('Total gained')+h('Paid')+h('Pending')+iq.cols.map(function(c,j){return h(esc(c)+' <button type="button" class="btn sm ghost" data-dc="'+j+'">&times;</button>')}).join('')+h('')+'</tr><tr>'+iq.rates.map(function(){return '<th class="c">Done</th><th class="c">Paid</th><th class="c">Redeemed</th>'}).join('')+'</tr>';
+ $('iqrows').innerHTML=iq.rows.map(function(r,i){return '<tr><td>'+(i+1)+'</td>'+inp(i,'email',r.email,'email')+inp(i,'role',r.role)+iq.rates.map(function(a){var pd=(r.pd||{})[a];return tick(i,'n'+a,(r.n||{})[a])+tick(i,'p'+a,pd)+tick(i,'r'+a,pd&&(r.rd||{})[a],!pd,'Tick when redeemed')}).join('')+'<td><b id="rg'+i+'"></b></td><td id="rp'+i+'"></td><td id="rb'+i+'"></td>'+iq.cols.map(function(c,j){return inp(i,'c'+j,r.c[j])}).join('')+'<td><button type="button" class="btn sm ghost" data-dr="'+i+'">\uD83D\uDDD1</button></td></tr>'}).join('');
  iqTotals()}
-$('iqrows').oninput=function(e){var el=e.target,k=el.getAttribute('data-k');if(!k)return;var r=iq.rows[el.getAttribute('data-i')];if(el.type==='checkbox'){var a=k.slice(1),v=el.checked?1:0,other=function(t){return $('iqrows').querySelector('[data-i="'+el.getAttribute('data-i')+'"][data-k="'+t+a+'"]')};r.n=r.n||{};r.pd=r.pd||{};if(k.charAt(0)==='n'){r.n[a]=v;if(!v){r.pd[a]=0;other('p').checked=false}}else{r.pd[a]=v;if(v){r.n[a]=1;other('n').checked=true}}}else if(/^c\d/.test(k))r.c[k.slice(1)]=el.value;else r[k]=el.value.trim();saveIQ();iqTotals();renderAmts()};
+$('iqrows').oninput=function(e){var el=e.target,k=el.getAttribute('data-k');if(!k)return;var r=iq.rows[el.getAttribute('data-i')];
+ if(el.type==='checkbox'){var a=k.slice(1),c=k.charAt(0),v=el.checked?1:0,other=function(t){return $('iqrows').querySelector('[data-i="'+el.getAttribute('data-i')+'"][data-k="'+t+a+'"]')};r.n=r.n||{};r.pd=r.pd||{};r.rd=r.rd||{};
+  if(c==='n'){r.n[a]=v;if(!v){r.pd[a]=0;r.rd[a]=0;other('p').checked=false;other('r').checked=false;other('r').disabled=true}}
+  else if(c==='p'){r.pd[a]=v;if(v){r.n[a]=1;other('n').checked=true}else{r.rd[a]=0;other('r').checked=false}other('r').disabled=!v}
+  else r.rd[a]=v&&r.pd[a]?1:0}
+ else if(/^c\d/.test(k))r.c[k.slice(1)]=el.value;else r[k]=el.value.trim();saveIQ();iqTotals();renderAmts()};
 $('iqrows').onclick=function(e){var b=e.target.closest('button');if(!b)return;var i=+b.getAttribute('data-dr');ask('Delete row '+(i+1)+'?','',function(){iq.rows.splice(i,1);saveIQ();renderIQ()})};
 $('iqhead').onclick=function(e){var b=e.target.closest('button');if(!b)return;var a=b.getAttribute('data-rate');
- if(a){ask('Delete the $'+a+' column?','Its numbers will be removed.',function(){iq.rates=iq.rates.filter(function(x){return x!==+a});iq.rows.forEach(function(r){if(r.n)delete r.n[a]});saveIQ();renderIQ()});return}
+ if(a){ask('Delete the $'+a+' column?','Its numbers will be removed.',function(){iq.rates=iq.rates.filter(function(x){return x!==+a});iq.rows.forEach(function(r){if(r.n)delete r.n[a];if(r.pd)delete r.pd[a];if(r.rd)delete r.rd[a]});saveIQ();renderIQ()});return}
  var j=+b.getAttribute('data-dc');ask('Delete column '+iq.cols[j]+'?','Its details will be removed.',function(){iq.cols.splice(j,1);iq.rows.forEach(function(r){r.c.splice(j,1)});saveIQ();renderIQ()})};
 $('addrow').onclick=function(){iq.rows.push(iqNew());saveIQ();renderIQ()};
 $('colf').onsubmit=function(e){e.preventDefault();var a=+$('colname').value;if(!(a>0)||!Number.isInteger(a)){toast('Enter a whole dollar amount');return}if(iq.rates.indexOf(a)>-1){toast('That column already exists');return}iq.rates.push(a);iq.rates.sort(function(x,y){return x-y});saveIQ();renderIQ();this.reset()};
-$('iqcsv').onclick=function(){var q=function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'},yn=function(v){return v?'Yes':'No'},each=function(f){return [].concat.apply([],iq.rates.map(f))};
- dl('expert-iq-'+today()+'.csv','\ufeff'+[['No','Email','LinkedIn role'].concat(each(function(a){return ['$'+a+' done','$'+a+' paid']}),['Total gained','Paid','Pending'],iq.cols)].concat(iq.rows.filter(function(r){return r.email}).map(function(r,i){return [i+1,r.email,r.role].concat(each(function(a){return [yn((r.n||{})[a]),yn((r.pd||{})[a])]}),[rowSum(r),rowSum(r,true),rowSum(r)-rowSum(r,true)],iq.cols.map(function(c,j){return r.c[j]}))}),[(function(U){var T=U.reduce(function(n,r){return n+rowSum(r)},0),P=U.reduce(function(n,r){return n+rowSum(r,true)},0);return ['','TOTAL',''].concat(each(function(a){return [U.filter(function(r){return (r.n||{})[a]}).length,U.filter(function(r){return (r.pd||{})[a]}).length]}),[T,P,T-P],iq.cols.map(function(){return ''}))})(iq.rows.filter(function(r){return r.email}))]).map(function(x){return x.map(q).join(',')}).join('\r\n'))};
-window.addEventListener('hashchange',function(){if(location.hash.indexOf('#c=')===0||location.hash.indexOf('#j=')===0)location.reload()});
+$('iqcsv').onclick=function(){var q=function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'},yn=function(v){return v?'Yes':'No'},each=function(f){return [].concat.apply([],iq.rates.map(f))},U=iq.rows.filter(function(r){return r.email});
+ var head=['No','Email','LinkedIn role'].concat(each(function(a){return ['$'+a+' done','$'+a+' paid','$'+a+' redeemed']}),['Total gained','Paid','Pending','Redeemed','Not redeemed'],iq.cols);
+ var body=U.map(function(r,i){var g=rowSum(r),p=rowSum(r,true),x=rowSum(r,'r');return [i+1,r.email,r.role].concat(each(function(a){return [yn((r.n||{})[a]),yn((r.pd||{})[a]),yn((r.pd||{})[a]&&(r.rd||{})[a])]}),[g,p,g-p,x,p-x],iq.cols.map(function(c,j){return r.c[j]}))});
+ var T=U.reduce(function(n,r){return n+rowSum(r)},0),P=U.reduce(function(n,r){return n+rowSum(r,true)},0),X=U.reduce(function(n,r){return n+rowSum(r,'r')},0);
+ var tot=['','TOTAL',''].concat(each(function(a){return [iqCnt(U,a,0),iqCnt(U,a,1),iqCnt(U,a,2)]}),[T,P,T-P,X,P-X],iq.cols.map(function(){return ''}));
+ dl('expert-iq-'+today()+'.csv','\ufeff'+[head].concat(body,[tot]).map(function(x){return x.map(q).join(',')}).join('\r\n'))};
+
+/* worker payment statement */
+var clean=function(x){return String(x==null?'':x).replace(/[\t\r\n]+/g,' ')};
+function monLabel(m){return new Date(m+'-01T00:00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'})}
+function jobsOf(n,mo){return work.filter(function(r){return r.by===n&&+r.wpay>0&&(!mo||String(r.date).slice(0,7)===mo)}).sort(function(a,b){return String(a.date).localeCompare(String(b.date))})}
+function statSum(L){var t=L.reduce(function(n,r){return n+(+r.wpay||0)},0),p=L.filter(function(r){return r.wpaid}).reduce(function(n,r){return n+(+r.wpay||0)},0);return{t:t,p:p}}
+function statLink(n,mo){var L=jobsOf(n,mo);return base()+'#p='+encS([['p1',n,waNum(owner),mo||''].map(clean).join('\t')].concat(L.map(function(r){return [r.date,r.title||r.job||'Work',r.wpay,r.wpaid?1:0].map(clean).join('\t')})).join('\n'))}
+function updStat(){var n=$('p_worker').value,L=n?jobsOf(n,$('p_mon').value):[],x=statSum(L);$('pnote').textContent=L.length?L.length+' work \u00B7 KSh '+x.t+' \u00B7 paid KSh '+x.p+' \u00B7 balance KSh '+(x.t-x.p):'No worker payments for this worker yet.'}
+$('p_worker').onchange=updStat;$('p_mon').oninput=updStat;
+$('pf').onsubmit=function(e){e.preventDefault();var n=$('p_worker').value,w=wByName(n);if(!w){toast('Add a worker first');return}var mo=$('p_mon').value,L=jobsOf(n,mo);if(!L.length){toast('No worker payments to send');return}if(IN_CLAUDE){toast('Sending works in the hosted app');return}var x=statSum(L);
+ openWA(waNum(w.phone),'Hello '+n+',\nHere is your payment statement'+(mo?' for '+monLabel(mo):'')+'.\n\n\uD83D\uDCB0 Total: KSh '+x.t+'\n\u2705 Paid: KSh '+x.p+'\n\u23F3 Balance: KSh '+(x.t-x.p)+'\n\nOpen your link to see the full list:\n'+statLink(n,mo))};
+$('pprev').onclick=function(){var n=$('p_worker').value,mo=$('p_mon').value;if(!n||!jobsOf(n,mo).length){toast('Nothing to show yet');return}window.open(statLink(n,mo),'_blank')};
+function statMode(t){var ln=decS(t).split('\n'),h=ln[0].split('\t');if(h[0]!=='p1')throw 0;
+ var w=h[1],o=h[2],mo=h[3],R=ln.slice(1).filter(Boolean).map(function(x){var f=x.split('\t');return{d:f[0],t:f[1],a:+f[2]||0,p:f[3]==='1'}}),
+ tot=R.reduce(function(n,r){return n+r.a},0),pd=R.filter(function(r){return r.p}).reduce(function(n,r){return n+r.a},0);
+ $('app').classList.add('hid');var m=$('wpage');m.classList.remove('hid');
+ m.innerHTML='<div class="wcard"><div class="whead"><small>Hello '+esc(w)+'</small><h1>Your payments'+(mo?' &middot; '+esc(monLabel(mo)):'')+'</h1></div><div class="wbody">'+
+ '<div class="wrow"><div class="ic">&#128176;</div><div><b>Total for your work</b>KSh '+tot+'</div></div>'+
+ '<div class="wrow"><div class="ic">&#9989;</div><div><b>Paid to you</b>KSh '+pd+'</div></div>'+
+ '<div class="wrow"><div class="ic">&#9203;</div><div><b>Balance</b>KSh '+(tot-pd)+'</div></div>'+
+ '<h3 style="margin:16px 0 4px;font-size:.95rem">Your work</h3>'+
+ (R.length?R.map(function(r){return '<div class="wrow"><div class="ic">&#128188;</div><div style="flex:1"><b>'+esc(fmtDate(r.d))+'</b>'+esc(r.t||'Work')+'</div><div style="text-align:right;white-space:nowrap">KSh '+r.a+'<br>'+(r.p?'<span class="badge b-ok">Paid</span>':'<span class="badge b-wait">Pending</span>')+'</div></div>'}).join(''):'<p class="mut">No work yet.</p>')+
+ (o?'<div style="margin:16px 0 0"><button class="btn wa" data-wa="1">&#128172; Message on WhatsApp</button></div>':'')+'</div></div>';
+ m.onclick=function(e){if(e.target.getAttribute('data-wa'))openWA(o,'Hello, this is '+w+' about my payments.')}}
+
+/* password lock */
+function sha256(a){function rr(v,n){return (v>>>n)|(v<<(32-n))}var mp=Math.pow,mw=mp(2,32),H=[],K=[],pc=0,comp={},i,j,W=[],bl=a.length*8,res='';
+ for(var c=2;pc<64;c++){if(!comp[c]){for(i=0;i<313;i+=c)comp[i]=c;H[pc]=(mp(c,.5)*mw)|0;K[pc++]=(mp(c,1/3)*mw)|0}}
+ a+='\x80';while(a.length%64-56)a+='\x00';
+ for(i=0;i<a.length;i++){j=a.charCodeAt(i);if(j>>8)return '';W[i>>2]|=j<<((3-i)%4)*8}
+ W[W.length]=(bl/mw)|0;W[W.length]=bl;
+ for(j=0;j<W.length;){var w=W.slice(j,j+=16),old=H;H=H.slice(0,8);
+  for(i=0;i<64;i++){var w15=w[i-15],w2=w[i-2],A=H[0],E=H[4],t1=H[7]+(rr(E,6)^rr(E,11)^rr(E,25))+((E&H[5])^((~E)&H[6]))+K[i]+(w[i]=(i<16)?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0),t2=(rr(A,2)^rr(A,13)^rr(A,22))+((A&H[1])^(A&H[2])^(H[1]&H[2]));H=[(t1+t2)|0].concat(H);H[4]=(H[4]+t1)|0}
+  for(i=0;i<8;i++)H[i]=(H[i]+old[i])|0}
+ for(i=0;i<8;i++)for(j=3;j+1;j--){var b=(H[i]>>(j*8))&255;res+=(b<16?'0':'')+b.toString(16)}return res}
+var PWH='bc181e536d9aed954e18d68d7f794a4c0b4f47f95e7b12c9aeb26856b4186861',tries=0,lockUntil=0;
+function isOpen(){try{return localStorage.getItem('wt4-unlock')==='1'||sessionStorage.getItem('wt4-unlock')==='1'}catch(e){return false}}
+function showLock(){$('app').classList.add('hid');$('lock').classList.remove('hid');setTimeout(function(){$('lpw').focus()},50)}
+$('lf').onsubmit=function(e){e.preventDefault();if(Date.now()<lockUntil)return;var v=$('lpw').value.trim();$('lpw').value='';
+ if(sha256('wt-lock:'+v)===PWH){try{($('lkeep').checked?localStorage:sessionStorage).setItem('wt4-unlock','1')}catch(x){}tries=0;$('lerr').textContent='';$('lock').classList.add('hid');$('app').classList.remove('hid')}
+ else{tries++;if(tries>=5){tries=0;lockUntil=Date.now()+30000;$('lerr').textContent='Too many tries. Wait 30 seconds.'}else $('lerr').textContent='Wrong password'}};
+$('block').onclick=function(){try{localStorage.removeItem('wt4-unlock');sessionStorage.removeItem('wt4-unlock')}catch(e){}location.reload()};
+window.addEventListener('hashchange',function(){if(location.hash.indexOf('#c=')===0||location.hash.indexOf('#j=')===0||location.hash.indexOf('#p=')===0)location.reload()});
 
 /* start */
 var H=location.hash;
 if(H.indexOf('#j=')===0){try{workerMode(decJ(H.slice(3)))}catch(e){document.body.innerHTML='<p style="padding:24px;font-family:system-ui">This link is not valid. Please ask for a new one.</p>'}}
+else if(H.indexOf('#p=')===0){try{statMode(H.slice(3))}catch(e){document.body.innerHTML='<p style="padding:24px;font-family:system-ui">This link is not valid. Please ask for a new one.</p>'}}
 else{
+ if(!isOpen())showLock();
  $('f_date').value=today();$('s_date').value=today();render();badge();remind();setInterval(remind,30000);
  window.addEventListener('storage',function(){work=load('wt4-work',[]);sched=load('wt4-sched',[]);wk=load('wt4-workers',[]);notes=load('wt4-notes',[]);iq=load('wt4-iq',iq);render();badge()});
  if(H.indexOf('#c=')===0){try{applyConf(H)}catch(e){toast('That confirmation link is not valid')}try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
