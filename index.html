@@ -180,16 +180,16 @@ function renderWD(){
 
 $('f').onsubmit=function(e){e.preventDefault();
  var o={name:$('name').value.trim(),job:$('wj').value.trim(),title:$('rt').value.trim(),email:$('re').value.trim(),date:$('date').value,by:$('by').value,status:$('status').value,pay:$('pay').checked?'Paid':'Not paid',amount:$('amt').value,wpay:$('by').value==='Me'?'':$('wpay').value};
- if(editId){work=work.map(function(r){return r.id===editId?Object.assign({id:editId,no:r.no,wpaid:r.wpaid},o):r})}
+ if(editId){work=work.map(function(r){return r.id===editId?Object.assign({},r,o):r})}
  else{o.id=Date.now()+Math.random();o.no=nextNo(work);work.push(o)}
  put(K.w,work);resetForm();render()};
-function resetForm(){editId=null;$('f').reset();$('pay').disabled=false;$('date').value=today();$('by').value='Me';togg();$('save').textContent='Add work';$('ft').textContent='Add new work';$('cancel').hidden=true}
+function resetForm(){editId=null;$('f').reset();$('pay').disabled=false;$('by').disabled=false;$('wpay').disabled=false;$('date').value=today();$('by').value='Me';togg();$('save').textContent='Add work';$('ft').textContent='Add new work';$('cancel').hidden=true}
 $('cancel').onclick=resetForm;
 $('rows').onchange=function(e){var id=e.target.getAttribute('data-t');if(id){work=work.map(function(r){if(String(r.id)===id&&e.target.checked)r.pay='Paid';return r});put(K.w,work);render()}};
 $('rows').onclick=function(e){var t=e.target,id;
  if(id=t.getAttribute('data-d')){if(confirm('Delete this record?')){work=work.filter(function(r){return String(r.id)!==id});put(K.w,work);render()}}
  else if(id=t.getAttribute('data-e')){var r=work.filter(function(x){return String(x.id)===id})[0];editId=r.id;
-  $('name').value=r.name;$('wj').value=r.job||'';$('rt').value=r.title||'';$('re').value=r.email||'';$('date').value=r.date;$('by').value=r.by||'Me';togg();$('wpay').value=r.wpay||'';$('amt').value=r.amount||'';$('status').value=r.status;$('pay').checked=r.pay==='Paid';$('pay').disabled=r.pay==='Paid';
+  $('name').value=r.name;$('wj').value=r.job||'';$('rt').value=r.title||'';$('re').value=r.email||'';$('date').value=r.date;$('by').value=r.by||'Me';togg();$('wpay').value=r.wpay||'';$('amt').value=r.amount||'';$('status').value=r.status;$('pay').checked=r.pay==='Paid';$('pay').disabled=r.pay==='Paid';$('by').disabled=!!(r.wpaid||r.wrecv);$('wpay').disabled=!!(r.wpaid||r.wrecv);
   $('save').textContent='Update';$('ft').textContent='Edit work no. '+r.no;$('cancel').hidden=false;window.scrollTo(0,0)}};
 $('sf').onsubmit=function(e){e.preventDefault();sched.push({id:Date.now()+Math.random(),no:nextNo(sched),work:$('sw').value.trim(),researcher:$('sr').value.trim(),date:$('sd').value,time:$('st').value,amount:$('sa').value});put(K.s,sched);$('sf').reset();$('sd').value=today();render()};
 $('srows').onclick=function(e){var id=e.target.getAttribute('data-sd');if(id&&confirm('Delete this schedule?')){sched=sched.filter(function(s){return String(s.id)!==id});put(K.s,sched);render()}};
@@ -243,9 +243,9 @@ function encS(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-')
 function decS(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return decodeURIComponent(escape(atob(t)))}
 function ex(d){return d&&d.length===6?'20'+d.slice(0,2)+'-'+d.slice(2,4)+'-'+d.slice(4,6):d||''}
 function encW(name,g,items){var L=['v2',name,waNum(ownerPhone),g.replace(/-/g,'').slice(2)].join('\t');
- var rows=items.map(function(r){return [r.no,String(r.date||'').replace(/-/g,'').slice(2),[r.job,r.title].filter(Boolean).join(' - ').replace(/[\t\n]/g,' '),r.wpay||'',r.wpaid?1:0].join('\t')});
+ var rows=items.map(function(r){return [r.no,String(r.date||'').replace(/-/g,'').slice(2),[r.job,r.title].filter(Boolean).join(' - ').replace(/[\t\n]/g,' '),r.wpay||'',r.wpaid?1:0,r.wrecv?1:0].join('\t')});
  return encS([L].concat(rows).join('\n'))}
-function decW(tok){var s=decS(tok);if(s.slice(0,3)==='v2\t'){var ls=s.split('\n'),h=ls[0].split('\t');return {w:h[1],o:h[2],g:ex(h[3]),x:ls.slice(1).map(function(l){var f=l.split('\t');return {i:f[0],n:f[0],d:ex(f[1]),t:f[2],a:f[3],p:f[4]==='1'?1:0}})}}return JSON.parse(s)}
+function decW(tok){var s=decS(tok);if(s.slice(0,3)==='v2\t'){var ls=s.split('\n'),h=ls[0].split('\t');return {w:h[1],o:h[2],g:ex(h[3]),x:ls.slice(1).map(function(l){var f=l.split('\t');return {i:f[0],n:f[0],d:ex(f[1]),t:f[2],a:f[3],p:f[4]==='1'?1:0,v:f[5]==='1'?1:0}})}}return JSON.parse(s)}
 function popup(t,sub){$('pt').textContent=t;$('ps').textContent=sub||'';$('pop').classList.remove('hid')}
 $('pok').onclick=function(){$('pop').classList.add('hid')};
 function applyConf(tok){var i=tok.indexOf('#c=');if(i>-1)tok=tok.slice(i+3);
@@ -283,7 +283,7 @@ function startWorker(){
  $('ow').classList.add('hid');var m=$('wm');m.classList.remove('hid');
  var key='wt-recv-'+d.w,rc=load(key),base=location.href.split('#')[0];
  function draw(){var tot=0,paid=0,got=0;
-  var rows=d.x.map(function(r,ix){var a=+r.a||0,rv=rc.indexOf(String(r.i))>-1;tot+=a;if(r.p)paid+=a;if(rv)got+=a;
+  var rows=d.x.map(function(r,ix){var a=+r.a||0,rv=r.v===1||rc.indexOf(String(r.i))>-1;tot+=a;if(r.p)paid+=a;if(rv)got+=a;
    return '<tr><td><b>'+(ix+1)+'</b></td><td>'+esc(r.d)+'</td><td>'+esc(r.t||'-')+'</td><td>'+(a?'KSh '+a:'-')+'</td><td>'+(r.p?'<span class="badge completed">Paid</span>':'<span class="badge disqualified">Not paid</span>')+'</td><td class="c"><label class="tick" style="justify-content:center"><input type="checkbox" data-r="'+esc(r.i)+'"'+(rv?' checked disabled':'')+'> '+(rv?'Received &#10003;':'Tick when received')+'</label></td></tr>'}).join('');
   m.innerHTML='<div class="top"><div><h1>'+esc(d.w)+' - work track<small>As of '+esc(d.g)+'</small></h1></div></div>'+
   
