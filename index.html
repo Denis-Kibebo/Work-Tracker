@@ -10,296 +10,301 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 
 <style>
-:root{--bg:#fef08a;--card:#fff;--tx:#3d0f0f;--mut:#8f4f4f;--bd:#f2d4d4;--ac:#dc2626;--acd:#b91c1c;--soft:#fff1f1;--ok:#15803d;--bad:#b42318;--warn:#b45309;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+:root{--red:#dc2626;--red2:#b91c1c;--org:#f97316;--yel:#fde047;--soft:#fff1f1;--bg:#fff8dc;--card:#fff;--tx:#3b1010;--mut:#8a5a5a;--bd:#f6dada;--ok:#16a34a;--warn:#d97706;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
-.wrap{max-width:1100px;margin:0 auto;padding:14px}
-.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:var(--ac);color:#fff;padding:14px 18px;border-radius:14px;margin-bottom:12px;box-shadow:0 2px 6px rgba(120,20,20,.25)}
-.top h1{margin:0;font-size:1.3rem;letter-spacing:.2px}
-.top small{display:block;opacity:.85;font-size:.78rem;font-weight:400}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx);background:radial-gradient(900px 300px at 50% -80px,#fde68a,transparent 70%),var(--bg);line-height:1.45;min-height:100vh}
+.hid{display:none!important}
+.hero{background:linear-gradient(135deg,var(--red),var(--org));color:#fff;border-radius:0 0 28px 28px;padding:18px 16px 56px;box-shadow:0 10px 30px rgba(220,38,38,.25)}
+.row{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:48px;height:48px;border-radius:15px;background:var(--yel);color:var(--red2);display:grid;place-items:center;font-size:1.7rem;font-weight:800;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+.brand h1{margin:0;font-size:1.35rem}.brand small{opacity:.9;font-size:.8rem}
 .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.tools button,.tools label{background:#fff;color:var(--acd);border:0;border-radius:8px;padding:7px 12px;font:inherit;font-size:.85rem;font-weight:600;cursor:pointer}
-#msg{font-size:.8rem;opacity:.95}
-.tabs{display:flex;gap:6px;background:rgba(255,255,255,.65);padding:5px;border-radius:12px;margin-bottom:14px}
-.tab{flex:1;background:none;border:0;padding:9px 10px;font:inherit;font-weight:600;color:var(--mut);cursor:pointer;border-radius:9px}
-.tab.on{background:var(--ac);color:#fff}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
-.stat{background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--ac);border-radius:10px;padding:10px 12px}
-.stat b{display:block;font-size:1.25rem}.stat span{color:var(--mut);font-size:.78rem}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
-.card h2{font-size:1rem;margin:0 0 12px;padding-bottom:8px;border-bottom:2px solid var(--soft)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
-label.f{font-size:.78rem;font-weight:600;color:var(--mut);display:flex;flex-direction:column;gap:4px}
-input,select{font:inherit;font-weight:400;padding:9px;border:1px solid var(--bd);border-radius:8px;background:#fffafa;color:var(--tx);width:100%}
-input:focus,select:focus{outline:2px solid var(--ac);border-color:var(--ac)}
-input[type=checkbox]{width:20px;height:20px;padding:0;accent-color:var(--ac);cursor:pointer}
-.tick{display:flex;align-items:center;gap:8px;font-size:.85rem;cursor:pointer;color:var(--tx);font-weight:500}
-.formbar{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
-button.p{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:10px 20px;font:inherit;font-weight:600;cursor:pointer}
-button.p:hover{background:var(--acd)}
-button.g{background:#fff;color:var(--mut);border:1px solid var(--bd);border-radius:8px;padding:10px 16px;font:inherit;cursor:pointer}
+.tools button,.tools label{background:rgba(255,255,255,.95);color:var(--red2);border:0;border-radius:10px;padding:8px 12px;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer}
+.wrap{max-width:1100px;margin:-38px auto 0;padding:0 14px 40px}
+.nav{display:flex;gap:6px;background:#fff;padding:6px;border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.08);margin-bottom:16px;overflow-x:auto}
+.nav button{flex:1;min-width:92px;border:0;background:none;padding:10px 8px;border-radius:13px;font:inherit;font-weight:600;color:var(--mut);cursor:pointer;white-space:nowrap}
+.nav button.on{background:linear-gradient(135deg,var(--red),var(--org));color:#fff;box-shadow:0 4px 12px rgba(220,38,38,.3)}
+.sec{display:none}.sec.on{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border-radius:16px;padding:14px;box-shadow:0 6px 18px rgba(220,38,38,.08);border:1px solid var(--bd)}
+.stat i{font-style:normal;font-size:1.3rem}.stat b{display:block;font-size:1.35rem;margin-top:2px}.stat span{color:var(--mut);font-size:.78rem}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:16px;box-shadow:0 6px 18px rgba(220,38,38,.08);border:1px solid var(--bd)}
+.card h2{font-size:1.05rem;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label.f{font-size:.78rem;font-weight:600;color:var(--mut);display:flex;flex-direction:column;gap:5px}
+input,select,textarea{font:inherit;font-weight:400;padding:10px 11px;border:1.5px solid var(--bd);border-radius:11px;background:#fffdfb;color:var(--tx);width:100%}
+textarea{min-height:72px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(220,38,38,.15)}
+.wide{grid-column:1/-1}
+input.tk{appearance:none;-webkit-appearance:none;width:26px;height:26px;padding:0;border:2px solid #d6d3d1;border-radius:8px;cursor:pointer;display:inline-grid;place-items:center;background:#fff;transition:.15s;flex:none}
+input.tk:checked{background:var(--ok);border-color:var(--ok)}
+input.tk:checked:after{content:"\2713";color:#fff;font-size:16px;font-weight:800}
+input.tk:disabled{opacity:.45;cursor:not-allowed}
+.tick{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:.85rem;cursor:pointer;color:var(--tx)}
+.btn{border:0;border-radius:11px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer;background:linear-gradient(135deg,var(--red),var(--org));color:#fff;box-shadow:0 4px 12px rgba(220,38,38,.25);text-decoration:none;display:inline-block}
+.btn.ghost{background:#fff;color:var(--mut);border:1.5px solid var(--bd);box-shadow:none}
+.btn.sm{padding:6px 11px;font-size:.78rem;border-radius:9px}
+.btn.wa{background:linear-gradient(135deg,#16a34a,#22c55e);box-shadow:0 4px 12px rgba(22,163,74,.25)}
+.bar{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
 .filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin-bottom:12px}
 @media(max-width:560px){.filters{grid-template-columns:1fr}}
-.tw{overflow-x:auto;border:1px solid var(--bd);border-radius:10px}
-table{width:100%;border-collapse:collapse;min-width:760px;background:#fff}
-th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--bd);font-size:.88rem;vertical-align:middle}
-th{background:var(--soft);color:var(--acd);font-size:.74rem;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
-tbody tr:nth-child(even){background:#fffafa}
-tbody tr:last-child td{border-bottom:0}
+.tw{overflow-x:auto;border:1px solid var(--bd);border-radius:14px}
+table{width:100%;border-collapse:collapse;min-width:720px;background:#fff}
+th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--bd);font-size:.87rem;vertical-align:middle}
+th{background:var(--soft);color:var(--red2);font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+tbody tr:hover{background:#fffaf5}tbody tr:last-child td{border-bottom:0}
 td.c,th.c{text-align:center}.nw{white-space:nowrap}
-.badge{padding:2px 9px;border-radius:99px;font-size:.75rem;font-weight:600}
-.badge.completed{background:#dcfce7;color:var(--ok)}.badge.disqualified{background:#fee2e2;color:var(--bad)}
-.tick span{font-size:.75rem;color:var(--mut)}
-button.sm{background:#fff;border:1px solid var(--bd);color:var(--acd);border-radius:6px;padding:3px 9px;font:inherit;font-size:.78rem;cursor:pointer}
-button.del{background:none;border:0;color:var(--bad);cursor:pointer;font-size:1rem;padding:2px 6px}
-.empty{padding:22px;text-align:center;color:var(--mut)}
-.sec{display:none}.sec.on{display:block}.hid{display:none!important}
-.wh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 12px;font-weight:600;background:var(--soft);border-bottom:1px solid var(--bd)}
-a{color:var(--acd)}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.72rem;font-weight:700}
+.b-ok{background:#dcfce7;color:#15803d}.b-bad{background:#fee2e2;color:#b91c1c}.b-wait{background:#fef3c7;color:#b45309}.b-info{background:#e0f2fe;color:#0369a1}
+.empty{padding:26px;text-align:center;color:var(--mut)}
+.mut{color:var(--mut);font-size:.83rem}
+.job{background:#fff;border:1px solid var(--bd);border-left:5px solid var(--red);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 4px 14px rgba(220,38,38,.07)}
+.job.done{border-left-color:var(--ok)}
+.jh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.jh h3{margin:0;font-size:1.02rem}
+.jb{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px 14px;margin:10px 0;font-size:.88rem}
+.jb a{color:var(--red2);word-break:break-all}.det{grid-column:1/-1;background:var(--soft);border-radius:10px;padding:8px 10px;white-space:pre-wrap}
+.jf{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.jf .sp{flex:1}
+.ovl{position:fixed;inset:0;background:rgba(40,10,10,.5);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.dlg{background:#fff;border-radius:22px;padding:24px;max-width:390px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:fade .2s}
+.dlg .em{font-size:2.6rem}.dlg h2{margin:6px 0}.dlg p{color:var(--mut);margin:0 0 16px}.dlg .dbtn{display:flex;gap:10px;justify-content:center}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);background:#3b1010;color:#fff;padding:10px 18px;border-radius:99px;font-size:.87rem;opacity:0;pointer-events:none;transition:.25s;z-index:60}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.wpage{max-width:480px;margin:0 auto;padding:16px}
+.wcard{background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 12px 40px rgba(220,38,38,.18);border:1px solid var(--bd)}
+.whead{background:linear-gradient(135deg,var(--red),var(--org));color:#fff;padding:22px 20px}.whead small{opacity:.9}.whead h1{margin:4px 0 0;font-size:1.3rem}
+.wbody{padding:18px 20px}.wrow{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--bd)}.wrow:last-of-type{border:0}
+.wrow .ic{font-size:1.3rem;width:30px;text-align:center}.wrow b{display:block;font-size:.72rem;text-transform:uppercase;color:var(--mut);letter-spacing:.4px}
+.wtick{display:flex;align-items:center;gap:12px;background:var(--soft);border-radius:14px;padding:12px 14px;margin-top:12px;font-weight:600}
+.wtick.off{opacity:.6}
 </style>
 </head>
 <body>
-<div class="wrap" id="ow">
-<div class="top">
- <div><h1>Work Tracker<small>Research work, schedules, workers and payments</small></h1></div>
- <div class="tools"><button type="button" id="bexp">Save backup</button><button type="button" id="bcsv">Export work (CSV)</button><label>Restore backup<input id="bimp" type="file" accept=".json,application/json" hidden></label><span id="msg"></span></div>
-</div>
-<div class="tabs"><button class="tab on" data-s="work">Work</button><button class="tab" data-s="sched">Schedules</button><button class="tab" data-s="wk">Workers</button><button class="tab" data-s="ov">Overview</button></div>
+<div id="app">
+<div class="hero"><div class="row">
+ <div class="brand"><div class="logo">$</div><div><h1>Work Tracker</h1><small>Work, schedules, workers and payments</small></div></div>
+ <div class="tools"><button type="button" id="bexp">&#128190; Save backup</button><button type="button" id="bcsv">&#128196; Export work (CSV)</button><label>&#128260; Restore backup<input id="bimp" type="file" accept=".json,application/json" hidden></label></div>
+</div></div>
+<div class="wrap">
+<div class="nav" id="nav"><button class="on" data-s="home">&#127968; Home</button><button data-s="work">&#128203; Work</button><button data-s="sched">&#128197; Schedule</button><button data-s="wk">&#128119; Workers</button></div>
 
-<div class="sec on" id="work">
+<div class="sec on" id="sec_home">
  <div class="stats" id="stats"></div>
- <form class="card" id="f">
-  <h2 id="ft">Add new work</h2>
+ <div class="card"><h2>&#9200; Upcoming scheduled work</h2><div id="upc"></div></div>
+ <div class="card"><h2>&#128119; Workers at a glance</h2><div class="tw"><table style="min-width:560px"><thead><tr><th>Worker</th><th>Jobs</th><th>Confirmed</th><th>Total (KES)</th><th>Paid (KES)</th><th>Balance (KES)</th></tr></thead><tbody id="gl"></tbody></table></div></div>
+</div>
+
+<div class="sec" id="sec_work">
+ <form class="card" id="wf"><h2 id="wft">&#10133; Add new work</h2>
   <div class="grid">
-   <label class="f">Researcher name<input id="name" required></label>
-   <label class="f">Work<input id="wj" placeholder="e.g. Survey data entry"></label>
-   <label class="f">Work title<input id="rt" placeholder="Title of the work"></label>
-   <label class="f">Work email<input id="re" type="email" placeholder="name@email.com"></label>
-   <label class="f">Date<input id="date" type="date" required></label>
-   <label class="f">Done by<select id="by"></select></label>
-   <label class="f">Amount (USD)<input id="amt" type="number" min="0" step="any" placeholder="0"></label>
-   <label class="f hid" id="wpl">Worker pay (KES)<input id="wpay" type="number" min="0" step="any" placeholder="0"></label>
-   <label class="f">Status<select id="status"><option>Completed</option><option>Disqualified</option></select></label>
-   <label class="f">Payment<span class="tick" style="padding-top:8px"><input type="checkbox" id="pay"> Tick if paid</span></label>
+   <label class="f">Researcher name<input id="f_name" required></label>
+   <label class="f">Work<input id="f_job" placeholder="e.g. Survey data entry"></label>
+   <label class="f">Work title<input id="f_title" placeholder="Title of the work"></label>
+   <label class="f">Work email<input id="f_email" type="email" placeholder="name@email.com"></label>
+   <label class="f">Date<input id="f_date" type="date" required></label>
+   <label class="f">Amount (USD)<input id="f_amt" type="number" min="0" step="any" placeholder="0"></label>
+   <label class="f">Status<select id="f_stat"><option>Completed</option><option>Disqualified</option></select></label>
+   <label class="f">Payment<span class="tick" style="padding-top:8px"><input type="checkbox" class="tk" id="f_paid"> Tick if paid</span></label>
   </div>
-  <div class="formbar"><button type="submit" class="p" id="save">Add work</button><button type="button" class="g" id="cancel" hidden>Cancel</button></div>
+  <div class="bar"><button class="btn" id="wsave" type="submit">Add work</button><button class="btn ghost" id="wcancel" type="button" hidden>Cancel</button></div>
  </form>
- <div class="card">
-  <h2>Work records</h2>
-  <div class="filters"><input id="q" placeholder="Search researcher, work or title..."><select id="fs"><option value="">All status</option><option>Completed</option><option>Disqualified</option></select><select id="fp"><option value="">All payments</option><option>Paid</option><option>Not paid</option></select></div>
-  <div class="tw"><table><thead><tr><th>No.</th><th>Researcher</th><th>Work</th><th>Work title</th><th>Work email</th><th>Date</th><th>Done by</th><th>Amount (USD)</th><th>Worker pay (KES)</th><th>Status</th><th class="c">Paid</th><th class="c">Worker paid</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+ <div class="card"><h2>&#128203; Work records</h2>
+  <div class="filters"><input id="q" placeholder="&#128269; Search researcher, work or title..."><select id="fs"><option value="">All status</option><option>Completed</option><option>Disqualified</option></select><select id="fp"><option value="">All payments</option><option>Paid</option><option>Not paid</option></select></div>
+  <div class="tw"><table><thead><tr><th>No.</th><th>Researcher</th><th>Work</th><th>Work title</th><th>Work email</th><th>Date</th><th>Amount (USD)</th><th>Status</th><th class="c">Paid</th><th></th></tr></thead><tbody id="wrows"></tbody></table></div>
  </div>
 </div>
 
-<div class="sec" id="sched">
- <form class="card" id="sf">
-  <h2>Add schedule</h2>
+<div class="sec" id="sec_sched">
+ <form class="card" id="sf"><h2 id="sft">&#128197; Schedule a work for a worker</h2>
   <div class="grid">
-   <label class="f">Work<input id="sw" required placeholder="e.g. Survey data entry"></label>
-   <label class="f">Researcher<input id="sr" required></label>
-   <label class="f">Date<input id="sd" type="date" required></label>
-   <label class="f">Time<input id="st" type="time" required></label>
-   <label class="f">Amount<input id="sa" type="number" min="0" step="any" placeholder="0"></label>
+   <label class="f">Worker<select id="s_worker" required></select></label>
+   <label class="f">Study title<input id="s_title" required placeholder="Name of the study"></label>
+   <label class="f">Name of the study person<input id="s_person" required placeholder="Researcher / contact"></label>
+   <label class="f">Date<input id="s_date" type="date" required></label>
+   <label class="f">Time<input id="s_time" type="time" required></label>
+   <label class="f">Amount to pay the worker (KES)<input id="s_amt" type="number" min="0" step="any" placeholder="0"></label>
+   <label class="f wide">Study meeting link<input id="s_meet" type="url" placeholder="https://..."></label>
+   <label class="f wide">Study details<textarea id="s_details" placeholder="What the worker must do, instructions..."></textarea></label>
   </div>
-  <div class="formbar"><button type="submit" class="p">Add schedule</button></div>
+  <div class="bar"><button class="btn" id="ssave" type="submit">Save schedule</button><button class="btn ghost" id="scancel" type="button" hidden>Cancel</button><span class="mut" id="snote"></span></div>
  </form>
- <div class="card"><h2>Scheduled work</h2>
-  <div class="tw"><table style="min-width:560px"><thead><tr><th>No.</th><th>Work</th><th>Researcher</th><th>Date</th><th>Time</th><th>Amount</th><th></th></tr></thead><tbody id="srows"></tbody></table></div>
- </div>
+ <div id="slist"></div>
+ <form class="card" id="cf"><h2>&#128233; Worker confirmation</h2><div class="grid"><label class="f wide">Paste the message a worker sent you (optional, tapping the link in it does this for you)<input id="cc" placeholder="Paste here"></label></div><div class="bar"><button class="btn ghost" type="submit">Apply confirmation</button></div></form>
 </div>
 
-<div class="sec" id="wk">
- <form class="card" id="wf">
-  <h2 id="wft">Add a worker who can do the work for you</h2>
-  <div class="grid">
-   <label class="f">Worker name<input id="wn" required></label>
-   <label class="f">Phone number<input id="wp" type="tel" required></label>
-  </div>
-  <div class="formbar"><button type="submit" class="p" id="wsave">Add worker</button><button type="button" class="g" id="wcancel" hidden>Cancel</button></div>
- </form>
- <div class="card"><h2>Workers</h2>
-  <div class="tw"><table style="min-width:480px"><thead><tr><th>Name</th><th>Phone</th><th>Total (KES)</th><th>Paid (KES)</th><th>Balance (KES)</th><th></th></tr></thead><tbody id="wrows"></tbody></table></div>
- </div>
- <form class="card" id="of"><h2>My WhatsApp number</h2><div class="grid"><label class="f">Your number with country code<input id="op" type="tel" placeholder="e.g. 254712345678"></label></div><div class="formbar"><button type="submit" class="p">Save number</button><span style="font-size:.8rem;color:var(--mut)">Worker confirmations open WhatsApp straight to this number. A number starting with 0 is treated as Kenya (+254).</span></div></form>
- <form class="card" id="cf"><h2>Worker confirmation</h2><div class="grid"><label class="f">Paste the message or code the worker sent<input id="cc" placeholder="Paste here"></label></div><div class="formbar"><button type="submit" class="p">Apply confirmation</button></div></form>
- <div id="wdet"></div>
+<div class="sec" id="sec_wk">
+ <form class="card" id="of"><h2>&#128222; My WhatsApp number</h2><div class="grid"><label class="f">Your number with country code<input id="o_phone" type="tel" placeholder="e.g. 254712345678"></label></div><div class="bar"><button class="btn" type="submit">Save number</button><span class="mut">Workers' replies open WhatsApp to this number. A number starting with 0 is treated as Kenya (+254).</span></div></form>
+ <form class="card" id="kf"><h2 id="kft">&#128119; Add a worker</h2><div class="grid"><label class="f">Worker name<input id="k_name" required></label><label class="f">Phone number<input id="k_phone" type="tel" required></label></div><div class="bar"><button class="btn" id="ksave" type="submit">Add worker</button><button class="btn ghost" id="kcancel" type="button" hidden>Cancel</button></div></form>
+ <div class="card"><h2>&#128101; Workers</h2><div class="tw"><table style="min-width:560px"><thead><tr><th>Name</th><th>Phone</th><th>Jobs</th><th>Total (KES)</th><th>Balance (KES)</th><th></th></tr></thead><tbody id="krows"></tbody></table></div></div>
+</div>
+</div>
 </div>
 
-<div class="sec" id="ov">
- <div class="stats" id="ovstats"></div>
- <div class="card"><h2>Overview: what each worker sees</h2>
-  <div class="grid"><label class="f">Show<select id="ovsel"></select></label></div>
-  <p style="margin:10px 0 0;color:var(--mut);font-size:.82rem">This is each worker's own page, built from your records. A job shows Received after you open that worker's confirmation message.</p>
- </div>
- <div id="ovlist"></div>
-</div>
-</div>
-<div id="pop" class="hid" style="position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px"><div class="card" style="max-width:380px;text-align:center;margin:0"><div style="font-size:2.2rem">&#128178;</div><h2 id="pt" style="border:0;margin-bottom:6px"></h2><p id="ps" style="color:var(--mut);margin:0 0 12px"></p><button type="button" class="p" id="pok">OK</button></div></div>
-<div class="wrap hid" id="wm"></div>
+<div class="hid wpage" id="wpage"></div>
+<div id="pop" class="ovl hid"><div class="dlg"><div class="em" id="pe"></div><h2 id="pt"></h2><p id="ps"></p><div class="dbtn" id="pb"></div></div></div>
+<div id="toast"></div>
 <script>
-var K={w:'wt-work-v2',s:'wt-sched-v2',k:'wt-workers-v2'};
-function load(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}}
-function put(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-var work=load(K.w),sched=load(K.s),wk=load(K.k),editId=null;
+var IN_CLAUDE=!!window.claude;
 var $=function(i){return document.getElementById(i)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var today=function(){return new Date().toISOString().slice(0,10)};
-var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
-var byNo=function(a,b){return (a.no||0)-(b.no||0)};
-var nextNo=function(a){return a.reduce(function(m,r){return Math.max(m,r.no||0)},0)+1};
-$('date').value=today();$('sd').value=today();
-
-document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){
- document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on')});
- document.querySelectorAll('.sec').forEach(function(x){x.classList.remove('on')});
- b.classList.add('on');$(b.getAttribute('data-s')).classList.add('on')}});
-
-function fixNo(a,rev){var m=a.reduce(function(x,r){return Math.max(x,r.no||0)},0),ch=false;(rev?a.slice().reverse():a).forEach(function(r){if(!r.no){r.no=++m;ch=true}});return ch}
-function togg(){$('wpl').classList.toggle('hid',$('by').value==='Me')}
-function workerOpts(){var cur=$('by').value;$('by').innerHTML='<option value="Me">Me</option>'+wk.map(function(w){return '<option value="'+esc(w.name)+'">'+esc(w.name)+'</option>'}).join('');$('by').value=cur||'Me';if(!$('by').value)$('by').value='Me';togg()}
-
-function render(){
- if(fixNo(work,true))put(K.w,work);if(fixNo(sched,false))put(K.s,sched);
- var q=$('q').value.toLowerCase(),fs=$('fs').value,fp=$('fp').value;
- var list=work.filter(function(r){return (r.name.toLowerCase().indexOf(q)>-1||(String(r.title||'')+' '+String(r.job||'')).toLowerCase().indexOf(q)>-1)&&(!fs||r.status===fs)&&(!fp||r.pay===fp)}).sort(byNo);
- $('rows').innerHTML=list.length?list.map(function(r){var w=r.by&&r.by!=='Me';return '<tr><td><b>'+r.no+'</b></td><td>'+esc(r.name)+'</td><td>'+esc(r.job||'-')+'</td><td>'+esc(r.title||'-')+'</td><td>'+(r.email?'<a href="mailto:'+esc(r.email)+'">'+esc(r.email)+'</a>':'-')+'</td><td>'+esc(r.date)+'</td><td>'+esc(r.by||'Me')+'</td><td>'+(r.amount?'$'+esc(r.amount):'-')+'</td><td>'+(w&&r.wpay?'KSh '+esc(r.wpay):'-')+'</td><td><span class="badge '+r.status.toLowerCase()+'">'+r.status+'</span></td><td class="c"><label class="tick" style="justify-content:center;flex-direction:column;gap:2px"><input type="checkbox" data-t="'+r.id+'"'+(r.pay==='Paid'?' checked disabled':'')+'><span>'+(r.pay==='Paid'?'Paid':'Not paid')+'</span></label></td><td class="c">'+(w?'<label class="tick" style="justify-content:center;flex-direction:column;gap:2px"><input type="checkbox" data-wp="'+r.id+'"'+(r.wpaid?' checked disabled':'')+'><span>'+(r.wpaid?'Paid':'Not paid')+'</span></label>':'-')+'</td><td class="nw"><button class="sm" data-e="'+r.id+'">Edit</button> <button class="del" data-d="'+r.id+'" title="Delete">✕</button></td></tr>'}).join(''):'<tr><td colspan="13" class="empty">No work recorded yet.</td></tr>';
- var c=function(f){return work.filter(f).length};
- var sm=function(f){return work.filter(f).reduce(function(n,r){return n+(+r.amount||0)},0)};
- $('stats').innerHTML=[['Total records',work.length],['Completed',c(function(r){return r.status==='Completed'})],['Disqualified',c(function(r){return r.status==='Disqualified'})],['Paid',c(function(r){return r.pay==='Paid'})],['Awaiting payment',c(function(r){return r.pay!=='Paid'&&r.status==='Completed'})],['Amount paid (USD)','$'+sm(function(r){return r.pay==='Paid'})],['Amount unpaid (USD)','$'+sm(function(r){return r.pay!=='Paid'&&r.status==='Completed'})],['To pay workers (KES)','KSh '+work.reduce(function(n,r){return n+(r.by&&r.by!=='Me'&&!r.wpaid?(+r.wpay||0):0)},0)]].map(function(s){return '<div class="stat"><b>'+s[1]+'</b><span>'+s[0]+'</span></div>'}).join('');
- var ss=sched.slice().sort(byNo),tot=ss.reduce(function(n,s){return n+(+s.amount||0)},0);
- $('srows').innerHTML=ss.length?ss.map(function(s){return '<tr><td><b>'+s.no+'</b></td><td>'+esc(s.work)+'</td><td>'+esc(s.researcher)+'</td><td>'+esc(s.date)+'</td><td>'+esc(s.time)+'</td><td>'+(s.amount!==''?esc(s.amount):'-')+'</td><td><button class="del" data-sd="'+s.id+'" title="Delete">✕</button></td></tr>'}).join('')+'<tr><td colspan="5"><b>Total</b></td><td colspan="2"><b>'+tot+'</b></td></tr>':'<tr><td colspan="7" class="empty">No schedules yet.</td></tr>';
- $('wrows').innerHTML=wk.length?wk.map(function(w){return '<tr><td>'+esc(w.name)+'</td><td><a href="tel:'+esc(w.phone)+'">'+esc(w.phone)+'</a></td><td>KSh '+wsum(w.name)+'</td><td>KSh '+wsum(w.name,true)+'</td><td>KSh '+wsum(w.name,false)+'</td><td class="nw"><button class="sm" data-we="'+w.id+'">Edit</button> <button class="del" data-wd="'+w.id+'" title="Remove">✕</button></td></tr>'}).join(''):'<tr><td colspan="6" class="empty">No workers added yet.</td></tr>';
- workerOpts();renderWD();renderOV();
-}
-function renderWD(){
- $('wdet').innerHTML=wk.length?'<div class="card"><h2>Work given to each worker</h2>'+wk.map(function(w){
-  var L=work.filter(function(r){return r.by===w.name}).sort(byNo);
-  var tot=L.reduce(function(n,r){return n+(+r.wpay||0)},0);
-  return '<div class="tw" style="margin-bottom:12px"><div class="wh"><span>'+esc(w.name)+' &middot; '+esc(w.phone)+'</span><span>Total: KSh '+tot+' &middot; Balance: KSh '+wsum(w.name,false)+'</span>'+(window.claude?'':'<span class="nw"><button class="sm" data-cl="'+w.id+'">Copy link</button> <button class="sm" data-wa="'+w.id+'">WhatsApp</button></span>')+'</div>'+
-  (L.length?'<table style="min-width:480px"><thead><tr><th>No.</th><th>Date</th><th>Researcher</th><th>Work</th><th>Work title</th><th>Amount to receive (KES)</th><th class="c">Paid</th><th class="c">Received</th><th></th></tr></thead><tbody>'+L.map(function(r,ix){return '<tr><td><b>'+(ix+1)+'</b></td><td>'+esc(r.date)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.job||'-')+'</td><td>'+esc(r.title||'-')+'</td><td>'+(r.wpay?'KSh '+esc(r.wpay):'-')+'</td><td class="c"><label class="tick" style="justify-content:center;flex-direction:column;gap:2px"><input type="checkbox" data-wp="'+r.id+'"'+(r.wpaid?' checked disabled':'')+'><span>'+(r.wpaid?'Paid':'Not paid')+'</span></label></td><td class="c">'+(r.wrecv?'<span class="badge completed">Received</span>':'<span style="color:var(--mut)">Not yet</span>')+'</td><td class="nw"><button class="sm" data-ej="'+r.id+'">Edit</button></td></tr>'}).join('')+'</tbody></table>':'<div class="empty">No work given to this worker yet.</div>')+'</div>'}).join('')+'</div>':'';
-}
-
-$('f').onsubmit=function(e){e.preventDefault();
- var o={name:$('name').value.trim(),job:$('wj').value.trim(),title:$('rt').value.trim(),email:$('re').value.trim(),date:$('date').value,by:$('by').value,status:$('status').value,pay:$('pay').checked?'Paid':'Not paid',amount:$('amt').value,wpay:$('by').value==='Me'?'':$('wpay').value};
- if(editId){work=work.map(function(r){return r.id===editId?Object.assign({},r,o):r})}
- else{o.id=Date.now()+Math.random();o.no=nextNo(work);work.push(o)}
- put(K.w,work);resetForm();render()};
-function resetForm(){editId=null;$('f').reset();$('pay').disabled=false;$('by').disabled=false;$('wpay').disabled=false;$('date').value=today();$('by').value='Me';togg();$('save').textContent='Add work';$('ft').textContent='Add new work';$('cancel').hidden=true}
-$('cancel').onclick=resetForm;
-$('rows').onchange=function(e){var id=e.target.getAttribute('data-t');if(id){work=work.map(function(r){if(String(r.id)===id&&e.target.checked)r.pay='Paid';return r});put(K.w,work);render()}};
-$('rows').onclick=function(e){var t=e.target,id;
- if(id=t.getAttribute('data-d')){if(confirm('Delete this record?')){work=work.filter(function(r){return String(r.id)!==id});put(K.w,work);render()}}
- else if(id=t.getAttribute('data-e')){var r=work.filter(function(x){return String(x.id)===id})[0];editId=r.id;
-  $('name').value=r.name;$('wj').value=r.job||'';$('rt').value=r.title||'';$('re').value=r.email||'';$('date').value=r.date;$('by').value=r.by||'Me';togg();$('wpay').value=r.wpay||'';$('amt').value=r.amount||'';$('status').value=r.status;$('pay').checked=r.pay==='Paid';$('pay').disabled=r.pay==='Paid';$('by').disabled=!!(r.wpaid||r.wrecv);$('wpay').disabled=!!(r.wpaid||r.wrecv);
-  $('save').textContent='Update';$('ft').textContent='Edit work no. '+r.no;$('cancel').hidden=false;window.scrollTo(0,0)}};
-$('sf').onsubmit=function(e){e.preventDefault();sched.push({id:Date.now()+Math.random(),no:nextNo(sched),work:$('sw').value.trim(),researcher:$('sr').value.trim(),date:$('sd').value,time:$('st').value,amount:$('sa').value});put(K.s,sched);$('sf').reset();$('sd').value=today();render()};
-$('srows').onclick=function(e){var id=e.target.getAttribute('data-sd');if(id&&confirm('Delete this schedule?')){sched=sched.filter(function(s){return String(s.id)!==id});put(K.s,sched);render()}};
-var editW=null;
-function resetW(){editW=null;$('wf').reset();$('wsave').textContent='Add worker';$('wft').textContent='Add a worker who can do the work for you';$('wcancel').hidden=true}
-$('wcancel').onclick=resetW;
-$('wf').onsubmit=function(e){e.preventDefault();var nm=$('wn').value.trim(),ph=$('wp').value.trim();
- if(editW){var old=wk.filter(function(w){return w.id===editW})[0];
-  if(nm!==old.name){work=work.map(function(r){if(r.by===old.name)r.by=nm;return r});put(K.w,work)}
-  wk=wk.map(function(w){return w.id===editW?{id:w.id,name:nm,phone:ph}:w})}
- else wk.push({id:Date.now()+Math.random(),name:nm,phone:ph});
- put(K.k,wk);resetW();render()};
-$('wrows').onclick=function(e){var eid=e.target.getAttribute('data-we');if(eid){var w=wk.filter(function(x){return String(x.id)===eid})[0];editW=w.id;$('wn').value=w.name;$('wp').value=w.phone;$('wsave').textContent='Save changes';$('wft').textContent='Edit worker';$('wcancel').hidden=false;window.scrollTo(0,0);return}var id=e.target.getAttribute('data-wd');if(id&&confirm('Remove this worker?')){wk=wk.filter(function(w){return String(w.id)!==id});put(K.k,wk);render()}};
-
-function wsum(n,paid){return work.reduce(function(t,r){return t+(r.by===n&&(paid===undefined||!!r.wpaid===paid)?(+r.wpay||0):0)},0)}
-function wpChange(e){var id=e.target.getAttribute('data-wp');if(id){work=work.map(function(r){if(String(r.id)===id&&e.target.checked)r.wpaid=true;return r});put(K.w,work);render();if(e.target.checked&&!window.claude){var it=work.filter(function(r){return String(r.id)===id})[0],wo=it&&wk.filter(function(x){return x.name===it.by})[0];if(wo)openWA(waNum(wo.phone),'Hello '+wo.name+', I have paid you'+(it.wpay?' KSh '+it.wpay:'')+' for "'+(it.title||'your work')+'". Thank you for participating in this study. Please open your list and tick Received: '+shareLink(wo.name))}}}
-$('wdet').onchange=wpChange;$('rows').addEventListener('change',wpChange);
-function say(t){$('msg').textContent=t;setTimeout(function(){$('msg').textContent=''},4000)}
-function blobSave(name,data){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500);say('Saved to your downloads.')}
+var uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5)};
+var waNum=function(n){var d=String(n||'').replace(/\D/g,'');if(d.charAt(0)==='0')d='254'+d.slice(1);return d};
+var fmtDate=function(d){if(!d)return '';var x=new Date(d+'T00:00:00');return isNaN(x)?d:x.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})};
+var base=function(){return location.href.split('#')[0]};
+var safeUrl=function(u){return /^https?:\/\//i.test(u||'')?u:''};
+var encS=function(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+var decS=function(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return decodeURIComponent(escape(atob(t)))};
+var ex=function(d){return d&&d.length===6?'20'+d.slice(0,2)+'-'+d.slice(2,4)+'-'+d.slice(4,6):d||''};
+var load=function(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+var put=function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function openWA(num,text){var u='https://wa.me/'+(num||'')+'?text='+encodeURIComponent(text);var w=window.open(u,'_blank');if(!w)location.href=u}
+function showPop(icon,title,sub,btns){$('pe').textContent=icon;$('pt').textContent=title;$('ps').textContent=sub||'';var b=$('pb');b.innerHTML='';(btns||[{t:'OK'}]).forEach(function(x){var e=document.createElement('button');e.className=x.g?'btn ghost':'btn';e.textContent=x.t;e.onclick=function(){$('pop').classList.add('hid');if(x.f)x.f()};b.appendChild(e)});$('pop').classList.remove('hid')}
+function ask(title,sub,yes){showPop('\u2753',title,sub,[{t:'Cancel',g:1},{t:'Yes',f:yes}])}
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('on')},2600)}
+function blobSave(name,data){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500);toast('Saved to your downloads')}
 function dl(name,data){
  if(!window.claude||!claude.use){blobSave(name,data);return}
- claude.use('downloads').then(function(d){
-  if(!d){blobSave(name,data);return}
-  return d.save({filename:name,data:data}).then(function(){say('Saved.')}).catch(function(e){if(!e||e.code!=='declined')say('Could not save the file.')});
- }).catch(function(){blobSave(name,data)});
+ claude.use('downloads').then(function(d){if(!d){blobSave(name,data);return}return d.save({filename:name,data:data}).then(function(){toast('Saved')}).catch(function(e){if(!e||e.code!=='declined')toast('Could not save the file')})}).catch(function(){blobSave(name,data)});
 }
-$('bexp').onclick=function(){dl('work-tracker-backup-'+today()+'.json',JSON.stringify({work:work,schedules:sched,workers:wk},null,1))};
-$('bcsv').onclick=function(){
- var q=function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'};
- var rows=work.slice().sort(byNo);
- var out=['No,Researcher,Work,Work title,Work email,Date,Done by,Amount (USD),Worker pay (KES),Status,Payment'].concat(rows.map(function(r){return [r.no,r.name,r.job,r.title,r.email,r.date,r.by||'Me',r.amount,r.wpay,r.status,r.pay].map(q).join(',')}));
- dl('work-log-'+today()+'.csv','\ufeff'+out.join('\r\n'));
-};
-$('bimp').onchange=function(){
- var f=this.files[0];if(!f)return;var rd=new FileReader();
- rd.onload=function(){try{var o=JSON.parse(rd.result);if(!Array.isArray(o.work))throw 0;
-  if(!confirm('Replace your current records with this backup?'))return;
-  work=o.work;sched=Array.isArray(o.schedules)?o.schedules:[];wk=Array.isArray(o.workers)?o.workers:[];
-  put(K.w,work);put(K.s,sched);put(K.k,wk);render();say('Backup restored.')}catch(e){say('That file is not a valid backup.')}};
- rd.readAsText(f);this.value='';
-};
-var WM=location.hash.indexOf('#w=')===0;
-var ownerPhone='';try{ownerPhone=JSON.parse(localStorage.getItem('wt-owner-v1')||'""')}catch(e){}
-$('op').value=ownerPhone;
-$('of').onsubmit=function(e){e.preventDefault();ownerPhone=$('op').value.trim();try{localStorage.setItem('wt-owner-v1',JSON.stringify(ownerPhone))}catch(x){}alert('Saved. Send workers a fresh link so it includes your number.')};
-function waNum(n){var d=String(n||'').replace(/\D/g,'');if(d.charAt(0)==='0')d='254'+d.slice(1);return d}
-function openWA(num,text){var u='https://wa.me/'+(num||'')+'?text='+encodeURIComponent(text);var w=window.open(u,'_blank');if(!w)location.href=u}
-function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
-function dec(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return JSON.parse(decodeURIComponent(escape(atob(t))))}
-function encS(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
-function decS(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return decodeURIComponent(escape(atob(t)))}
-function ex(d){return d&&d.length===6?'20'+d.slice(0,2)+'-'+d.slice(2,4)+'-'+d.slice(4,6):d||''}
-function encW(name,g,items){var L=['v2',name,waNum(ownerPhone),g.replace(/-/g,'').slice(2)].join('\t');
- var rows=items.map(function(r){return [r.no,String(r.date||'').replace(/-/g,'').slice(2),[r.job,r.title].filter(Boolean).join(' - ').replace(/[\t\n]/g,' '),r.wpay||'',r.wpaid?1:0,r.wrecv?1:0].join('\t')});
- return encS([L].concat(rows).join('\n'))}
-function decW(tok){var s=decS(tok);if(s.slice(0,3)==='v2\t'){var ls=s.split('\n'),h=ls[0].split('\t');return {w:h[1],o:h[2],g:ex(h[3]),x:ls.slice(1).map(function(l){var f=l.split('\t');return {i:f[0],n:f[0],d:ex(f[1]),t:f[2],a:f[3],p:f[4]==='1'?1:0,v:f[5]==='1'?1:0}})}}return JSON.parse(s)}
-function popup(t,sub){$('pt').textContent=t;$('ps').textContent=sub||'';$('pop').classList.remove('hid')}
-$('pok').onclick=function(){$('pop').classList.add('hid')};
-function applyConf(tok){var i=tok.indexOf('#c=');if(i>-1)tok=tok.slice(i+3);
- var o=dec(tok),n=0;if(!o.w||!Array.isArray(o.r))throw 0;var ids=o.r.map(String);
- work=work.map(function(r){var k=o.v===2?String(r.no):String(r.id);if(r.by===o.w&&ids.indexOf(k)>-1&&!r.wrecv){r.wrecv=true;n++}return r});
- put(K.w,work);render();
- popup(o.w+' has received the money'+(o.l&&(o.l.a||o.l.t)?': '+(o.l.a?'KSh '+o.l.a+' ':'')+(o.l.t?'for '+o.l.t:''):''),n?n+' job(s) marked as received.':'Nothing new to update.')}
-function renderOV(){
- var sel=$('ovsel'),cur=sel.value;
- sel.innerHTML='<option value="">All workers</option>'+wk.map(function(w){return '<option value="'+esc(w.name)+'">'+esc(w.name)+'</option>'}).join('');
- sel.value=cur;if(sel.value!==cur)sel.value='';
- var names=wk.map(function(w){return w.name});
- var jobs=work.filter(function(r){return names.indexOf(r.by)>-1});
- var sum=function(a,f){return a.reduce(function(n,r){return n+(f(r)?(+r.wpay||0):0)},0)};
- var tot=sum(jobs,function(){return true}),paid=sum(jobs,function(r){return r.wpaid}),rec=jobs.filter(function(r){return r.wrecv}).length;
- $('ovstats').innerHTML=[['Workers',wk.length],['Jobs given',jobs.length],['Total pay (KES)','KSh '+tot],['Paid out (KES)','KSh '+paid],['Balance (KES)','KSh '+(tot-paid)],['Confirmed received',rec+' of '+jobs.length]].map(function(x){return '<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>'}).join('');
- var list=wk.filter(function(w){return !sel.value||w.name===sel.value});
- $('ovlist').innerHTML=list.length?list.map(function(w){
-  var L=work.filter(function(r){return r.by===w.name}).sort(byNo),t=sum(L,function(){return true}),p=sum(L,function(r){return r.wpaid});
-  return '<div class="card"><div class="wh" style="margin:-14px -14px 12px;border-radius:12px 12px 0 0"><span>'+esc(w.name)+' &middot; '+esc(w.phone)+'</span>'+(window.claude?'':'<button class="sm" data-ov="'+w.id+'">Open worker page</button>')+'</div>'+
-  '<p style="margin:0 0 10px;color:var(--mut);font-size:.85rem">'+L.length+' job(s) &middot; Total KSh '+t+' &middot; Paid KSh '+p+' &middot; Balance KSh '+(t-p)+'</p>'+
-  (L.length?'<div class="tw"><table style="min-width:560px"><thead><tr><th>No.</th><th>Date</th><th>Work</th><th>Amount (KES)</th><th>Payment</th><th class="c">Received</th></tr></thead><tbody>'+L.map(function(r,ix){return '<tr><td><b>'+(ix+1)+'</b></td><td>'+esc(r.date)+'</td><td>'+esc([r.job,r.title].filter(Boolean).join(' - ')||'-')+'</td><td>'+(r.wpay?'KSh '+esc(r.wpay):'-')+'</td><td>'+(r.wpaid?'<span class="badge completed">Paid</span>':'<span class="badge disqualified">Not paid</span>')+'</td><td class="c">'+(r.wrecv?'<span class="badge completed">Received &#10003;</span>':'<span style="color:var(--mut)">Not yet</span>')+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">No work given to this worker yet.</div>')+'</div>'}).join(''):'<div class="card"><div class="empty">No workers added yet.</div></div>';
+
+/* ---------- worker link ---------- */
+function decJ(t){var f=decS(t).split('\t');if(f[0]!=='v3')throw 0;return{w:f[1],o:f[2],id:f[3],title:f[4],details:f[5],meet:f[6],person:f[7],date:ex(f[8]),time:f[9],amt:f[10],p:f[11]==='1',cf:f[12]==='1',rc:f[13]==='1'}}
+function workerMode(j){
+ $('app').classList.add('hid');var m=$('wpage');m.classList.remove('hid');
+ var key='wt4-w-'+j.id,st=load(key,null)||{c:j.cf,r:j.rc};
+ var code=function(k,v){return encS(JSON.stringify({i:j.id,k:k,v:v?1:0}))};
+ var msg=function(k,v){var L={c1:j.w+' has confirmed the study "'+j.title+'" on '+fmtDate(j.date)+' at '+j.time+'.',c0:j.w+' has cancelled the confirmation for "'+j.title+'".',r1:j.w+' has received the money: KSh '+(j.amt||0)+' for "'+j.title+'".',r0:j.w+' says the payment for "'+j.title+'" is not received yet.'};return L[k+(v?1:0)]+'\nTap to update your app: '+base()+'#c='+code(k,v)};
+ function draw(){var mu=safeUrl(j.meet);
+  m.innerHTML='<div class="wcard"><div class="whead"><small>Hello '+esc(j.w)+'</small><h1>Your scheduled study</h1></div><div class="wbody">'+
+  '<div class="wrow"><div class="ic">&#128218;</div><div><b>Study</b>'+esc(j.title)+'</div></div>'+
+  (j.details?'<div class="wrow"><div class="ic">&#128221;</div><div><b>Details</b><span style="white-space:pre-wrap">'+esc(j.details)+'</span></div></div>':'')+
+  '<div class="wrow"><div class="ic">&#128100;</div><div><b>Study person</b>'+esc(j.person||'-')+'</div></div>'+
+  '<div class="wrow"><div class="ic">&#128197;</div><div><b>Date and time</b>'+esc(fmtDate(j.date))+' &middot; '+esc(j.time)+'</div></div>'+
+  '<div class="wrow"><div class="ic">&#128176;</div><div><b>Amount you will be paid</b>KSh '+esc(j.amt||0)+' &nbsp;'+(j.p?'<span class="badge b-ok">Payment sent</span>':'<span class="badge b-wait">Pending</span>')+'</div></div>'+
+  (mu?'<div style="margin:14px 0 4px"><a class="btn" href="'+esc(mu)+'" target="_blank" rel="noopener">&#128279; Join the study meeting</a></div>':'')+
+  '<label class="wtick"><input type="checkbox" class="tk" data-k="c"'+(st.c?' checked':'')+'> I confirm this study</label>'+
+  '<label class="wtick'+(j.p||st.r?'':' off')+'"><input type="checkbox" class="tk" data-k="r"'+(st.r?' checked':'')+(j.p||st.r?'':' disabled')+'> I have received my payment</label>'+
+  '<p class="mut" style="text-align:center;margin:14px 0 0">'+(st.c?'Thank you! Your confirmation was sent.':'Tick the box to confirm. WhatsApp opens, just tap Send.')+'</p></div></div>'}
+ m.onchange=function(e){var k=e.target.getAttribute('data-k');if(!k)return;st[k]=e.target.checked;put(key,st);draw();openWA(j.o,msg(k,e.target.checked))};
+ draw();
 }
-$('ovsel').onchange=renderOV;
-$('ovlist').onclick=function(e){var id=e.target.getAttribute('data-ov');if(!id)return;var w=wk.filter(function(x){return String(x.id)===id})[0];if(w)window.open(shareLink(w.name),'_blank')};
-function copyText(t,m){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){say(m)}).catch(function(){prompt('Copy this:',t)})}else{prompt('Copy this:',t)}}
-function shareLink(name){var items=work.filter(function(r){return r.by===name}).sort(byNo);return location.href.split('#')[0]+'#w='+encW(name,today(),items)}
-$('wdet').onclick=function(e){var t=e.target,ej=t.getAttribute('data-ej');if(ej){$('q').value='';$('fs').value='';$('fp').value='';render();document.querySelector('.tab[data-s="work"]').click();var b=document.querySelector('#rows [data-e="'+ej+'"]');if(b)b.click();return}var id=t.getAttribute('data-cl')||t.getAttribute('data-wa');if(!id)return;
- var w=wk.filter(function(x){return String(x.id)===id})[0];if(!w)return;var link=shareLink(w.name);
- if(t.getAttribute('data-wa'))openWA(waNum(w.phone),'Hello '+w.name+', here is your work list: '+link);
- else copyText(link,'Link copied. Send it to '+w.name+'.')};
-$('cf').onsubmit=function(e){e.preventDefault();try{applyConf($('cc').value.trim().split(/\s+/).pop());$('cf').reset()}catch(x){alert('That code is not valid. Paste the full message the worker sent.')}};
-function startWorker(){
- var d;try{d=decW(location.hash.slice(3))}catch(x){document.body.innerHTML='<p style="padding:20px">This link is not valid. Ask for a new one.</p>';return}
- $('ow').classList.add('hid');var m=$('wm');m.classList.remove('hid');
- var key='wt-recv-'+d.w,rc=load(key),base=location.href.split('#')[0];
- function draw(){var tot=0,paid=0,got=0;
-  var rows=d.x.map(function(r,ix){var a=+r.a||0,rv=r.v===1||rc.indexOf(String(r.i))>-1;tot+=a;if(r.p)paid+=a;if(rv)got+=a;
-   return '<tr><td><b>'+(ix+1)+'</b></td><td>'+esc(r.d)+'</td><td>'+esc(r.t||'-')+'</td><td>'+(a?'KSh '+a:'-')+'</td><td>'+(r.p?'<span class="badge completed">Paid</span>':'<span class="badge disqualified">Not paid</span>')+'</td><td class="c"><label class="tick" style="justify-content:center"><input type="checkbox" data-r="'+esc(r.i)+'"'+(rv?' checked disabled':'')+'> '+(rv?'Received &#10003;':'Tick when received')+'</label></td></tr>'}).join('');
-  m.innerHTML='<div class="top"><div><h1>'+esc(d.w)+' - work track<small>As of '+esc(d.g)+'</small></h1></div></div>'+
-  
-  '<div class="card"><h2>Work you did</h2><p style="margin:-4px 0 10px;font-size:.82rem;color:var(--mut)">When you tick Received, WhatsApp opens with a message to the owner. Just tap Send.</p><div class="tw"><table style="min-width:520px"><thead><tr><th>No.</th><th>Date</th><th>Work</th><th>Amount (KES)</th><th>Payment</th><th class="c">Received</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6" class="empty">No work in this list.</td></tr>')+'</tbody></table></div>'+
-  '<div class="formbar"><button class="p" id="wsend">Send confirmation to owner</button><button class="g" id="wcopy">Copy code</button><span id="wmsg" style="font-size:.85rem;color:var(--mut)"></span></div></div>'}
- function sendConf(id){var r=d.x.filter(function(x){return String(x.i)===id})[0]||{};openWA(d.o,d.w+' has received the money: '+(r.a?'KSh '+r.a+' ':'')+'for "'+(r.t||'work')+'" (No. '+(d.x.indexOf(r)+1||'')+'). Tap to confirm in your app: '+base+'#c='+enc({w:d.w,v:2,r:rc,l:{a:r.a||'',t:r.t||''}}))}
- m.onchange=function(e){var id=e.target.getAttribute('data-r');if(!id)return;if(rc.indexOf(id)>-1||!e.target.checked){draw();return}rc.push(id);put(key,rc);draw();if(e.target.checked)sendConf(id)};
- m.onclick=function(e){var id=e.target.id;if(id!=='wsend'&&id!=='wcopy')return;
-  var txt=d.w+' has received the money. Tap to confirm in your app: '+base+'#c='+enc({w:d.w,v:2,r:rc});
-  if(id==='wsend')openWA(d.o,txt);
-  else if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){$('wmsg').textContent='Copied. Send it to the owner.'}).catch(function(){prompt('Copy this:',txt)});else prompt('Copy this:',txt)};
- draw()}
-$('by').onchange=togg;
-['q','fs','fp'].forEach(function(i){$(i).oninput=render});
-render();
-if(WM)startWorker();else if(location.hash.indexOf('#c=')===0){try{applyConf(location.hash)}catch(x){}try{history.replaceState(null,'',location.pathname+location.search)}catch(x){}}
+
+/* ---------- owner app ---------- */
+var work=load('wt4-work',null),sched=load('wt4-sched',[]),wk=load('wt4-workers',null),owner=load('wt4-owner','');
+if(work===null){work=load('wt-work-v2',[]);put('wt4-work',work)}
+if(wk===null){wk=load('wt-workers-v2',[]);put('wt4-workers',wk)}
+if(!owner)owner=load('wt-owner-v1','')||'';
+(function(){var n=0;work.forEach(function(r){if(r.no)n=Math.max(n,r.no)});work.forEach(function(r){if(!r.no)r.no=++n})})();
+var editW=null,editS=null,editK=null;
+var save=function(){put('wt4-work',work);put('wt4-sched',sched);put('wt4-workers',wk);put('wt4-owner',owner)};
+var sumAmt=function(a){return a.reduce(function(n,s){return n+(+s.amt||0)},0)};
+var wByName=function(n){return wk.filter(function(w){return w.name===n})[0]};
+
+function jobLink(s){var f=['v3',s.worker,waNum(owner),s.id,s.title,s.details,s.meet,s.person,(s.date||'').replace(/-/g,'').slice(2),s.time,s.amt||'',s.paid?1:0,s.confirmed?1:0,s.received?1:0].map(function(x){return String(x==null?'':x).replace(/[\t\r\n]+/g,' ')});return base()+'#j='+encS(f.join('\t'))}
+function jobMsg(s){return ['Hello '+s.worker+',','You have a scheduled study.','','\uD83D\uDCDA Study: '+s.title,s.details?'\uD83D\uDCDD Details: '+s.details:null,'\uD83D\uDC64 Study person: '+(s.person||'-'),'\uD83D\uDCC5 Date: '+fmtDate(s.date),'\uD83D\uDD52 Time: '+s.time,s.meet?'\uD83D\uDD17 Meeting link: '+s.meet:null,'\uD83D\uDCB0 Payment: KSh '+(s.amt||0),'','Please open this link and confirm:',jobLink(s)].filter(function(x){return x!==null}).join('\n')}
+function sendSched(id){var s=sched.filter(function(x){return x.id===id})[0],w=s&&wByName(s.worker);if(!w){toast('Worker not found');return}s.sent=true;save();openWA(waNum(w.phone),jobMsg(s));render()}
+function togglePaid(id,on){var s=sched.filter(function(x){return x.id===id})[0];s.paid=on;save();render();var w=wByName(s.worker);if(on&&w&&!IN_CLAUDE)openWA(waNum(w.phone),'Hello '+s.worker+', I have paid you KSh '+(s.amt||0)+' for "'+s.title+'". Thank you for participating in this study.\nPlease open your link and tick Received:\n'+jobLink(s))}
+function applyConf(tok){var i=tok.indexOf('#c=');if(i>-1)tok=tok.slice(i+3);var o=JSON.parse(decS(tok));var s=sched.filter(function(x){return x.id===o.i})[0];if(!s)throw 0;
+ if(o.k==='c')s.confirmed=!!o.v;else s.received=!!o.v;save();render();
+ var t=o.k==='c'?(o.v?s.worker+' has confirmed':s.worker+' cancelled the confirmation'):(o.v?s.worker+' has received the money':s.worker+' says the payment is not received yet');
+ showPop(o.v?'\u2705':'\u2139\uFE0F',t,s.title+' \u00B7 '+fmtDate(s.date)+' '+s.time)}
+
+function show(t){document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-s')===t)});['home','work','sched','wk'].forEach(function(x){$('sec_'+x).classList.toggle('on',x===t)})}
+document.querySelectorAll('#nav button').forEach(function(b){b.onclick=function(){show(b.getAttribute('data-s'))}});
+
+function renderHome(){
+ var w=work,c=function(f){return w.filter(f).length},sm=function(f){return w.filter(f).reduce(function(n,r){return n+(+r.amount||0)},0)};
+ var paid=sched.filter(function(s){return s.paid}),tot=sumAmt(sched),pd=sumAmt(paid);
+ var S=[['\uD83D\uDCCB','Work records',w.length],['\u2705','Completed',c(function(r){return r.status==='Completed'})],['\u26D4','Disqualified',c(function(r){return r.status==='Disqualified'})],['\uD83D\uDCB5','Amount paid (USD)','$'+sm(function(r){return r.pay==='Paid'})],['\u23F3','Amount unpaid (USD)','$'+sm(function(r){return r.pay!=='Paid'&&r.status==='Completed'})],['\uD83D\uDCC5','Scheduled jobs',sched.length],['\uD83D\uDC4D','Confirmed',sched.filter(function(s){return s.confirmed}).length],['\uD83D\uDCB8','Worker balance (KES)','KSh '+(tot-pd)]];
+ $('stats').innerHTML=S.map(function(x){return '<div class="stat"><i>'+x[0]+'</i><b>'+x[2]+'</b><span>'+x[1]+'</span></div>'}).join('');
+ var up=sched.filter(function(s){return s.date>=today()}).sort(function(a,b){return (a.date+a.time)<(b.date+b.time)?-1:1}).slice(0,5);
+ $('upc').innerHTML=up.length?up.map(function(s){return '<div class="job'+(s.confirmed?' done':'')+'"><div class="jh"><div><h3>'+esc(s.title)+'</h3><div class="mut">\uD83D\uDC77 '+esc(s.worker)+' \u00B7 \uD83D\uDC64 '+esc(s.person||'-')+'</div></div><div>'+(s.confirmed?'<span class="badge b-ok">Confirmed</span>':'<span class="badge b-wait">Awaiting confirmation</span>')+'</div></div><div class="mut" style="margin-top:6px">\uD83D\uDCC5 '+esc(fmtDate(s.date))+' \u00B7 \uD83D\uDD52 '+esc(s.time)+'</div></div>'}).join(''):'<div class="empty">\uD83C\uDF1E Nothing coming up. Schedule a work in the Schedule tab.</div>';
+ $('gl').innerHTML=wk.length?wk.map(function(x){var L=sched.filter(function(s){return s.worker===x.name}),t=sumAmt(L),p=sumAmt(L.filter(function(s){return s.paid}));return '<tr><td><b>'+esc(x.name)+'</b></td><td>'+L.length+'</td><td>'+L.filter(function(s){return s.confirmed}).length+'</td><td>KSh '+t+'</td><td>KSh '+p+'</td><td>KSh '+(t-p)+'</td></tr>'}).join(''):'<tr><td colspan="6" class="empty">No workers yet.</td></tr>';
+}
+function renderWork(){
+ var q=$('q').value.toLowerCase(),fs=$('fs').value,fp=$('fp').value;
+ var L=work.filter(function(r){return (r.name+' '+(r.job||'')+' '+(r.title||'')).toLowerCase().indexOf(q)>-1&&(!fs||r.status===fs)&&(!fp||r.pay===fp)}).sort(function(a,b){return a.no-b.no});
+ $('wrows').innerHTML=L.length?L.map(function(r){return '<tr><td><b>'+r.no+'</b></td><td>'+esc(r.name)+'</td><td>'+esc(r.job||'-')+'</td><td>'+esc(r.title||'-')+'</td><td>'+(r.email?'<a href="mailto:'+esc(r.email)+'">'+esc(r.email)+'</a>':'-')+'</td><td>'+esc(r.date)+'</td><td>'+(r.amount?'$'+esc(r.amount):'-')+'</td><td><span class="badge '+(r.status==='Completed'?'b-ok':'b-bad')+'">'+esc(r.status)+'</span></td><td class="c"><input type="checkbox" class="tk" data-t="'+esc(r.id)+'"'+(r.pay==='Paid'?' checked':'')+' title="Tick when paid"></td><td class="nw"><button class="btn sm ghost" data-e="'+esc(r.id)+'">Edit</button> <button class="btn sm ghost" data-d="'+esc(r.id)+'">\uD83D\uDDD1</button></td></tr>'}).join(''):'<tr><td colspan="10" class="empty">\uD83D\uDCED No work recorded yet.</td></tr>';
+}
+function schedCard(s){
+ var st=[s.confirmed?'<span class="badge b-ok">Confirmed</span>':(s.sent?'<span class="badge b-wait">Sent, awaiting confirmation</span>':'<span class="badge b-info">Not sent yet</span>'),s.paid?'<span class="badge b-ok">Paid</span>':'<span class="badge b-wait">Unpaid</span>',s.received?'<span class="badge b-ok">Money received</span>':''].join(' ');
+ var mu=safeUrl(s.meet);
+ return '<div class="job'+(s.confirmed&&s.paid?' done':'')+'"><div class="jh"><div><h3>'+esc(s.title)+'</h3><div class="mut">\uD83D\uDC77 '+esc(s.worker)+' \u00B7 \uD83D\uDC64 '+esc(s.person||'-')+'</div></div><div>'+st+'</div></div>'+
+ '<div class="jb"><div>\uD83D\uDCC5 '+esc(fmtDate(s.date))+' \u00B7 \uD83D\uDD52 '+esc(s.time)+'</div><div>\uD83D\uDCB0 KSh '+esc(s.amt||0)+'</div>'+(mu?'<div>\uD83D\uDD17 <a href="'+esc(mu)+'" target="_blank" rel="noopener">'+esc(mu)+'</a></div>':'')+(s.details?'<div class="det">'+esc(s.details)+'</div>':'')+'</div>'+
+ '<div class="jf"><label class="tick"><input type="checkbox" class="tk" data-sp="'+esc(s.id)+'"'+(s.paid?' checked':'')+'> Paid</label><span class="sp"></span>'+
+ (IN_CLAUDE?'':'<button class="btn sm wa" data-send="'+esc(s.id)+'">\uD83D\uDCE4 Send to worker</button><button class="btn sm ghost" data-copy="'+esc(s.id)+'">\uD83D\uDD17 Copy link</button><button class="btn sm ghost" data-prev="'+esc(s.id)+'">\uD83D\uDC41 Preview</button>')+
+ '<button class="btn sm ghost" data-se="'+esc(s.id)+'">Edit</button><button class="btn sm ghost" data-sd="'+esc(s.id)+'">\uD83D\uDDD1</button></div></div>'
+}
+function renderSched(){
+ var sel=$('s_worker'),cur=sel.value;sel.innerHTML=wk.length?wk.map(function(w){return '<option>'+esc(w.name)+'</option>'}).join(''):'<option value="">Add a worker first</option>';sel.value=cur;if(!sel.value&&wk[0])sel.value=wk[0].name;
+ $('snote').textContent=IN_CLAUDE?'Sending to workers works in the hosted app, not in this preview.':'';
+ var L=sched.slice().sort(function(a,b){return (a.date+a.time)<(b.date+b.time)?-1:1});
+ $('slist').innerHTML=L.length?L.map(schedCard).join(''):'<div class="card empty">\uD83D\uDCC5 No scheduled work yet. Fill in the form above and send it to a worker.</div>';
+}
+function renderWorkers(){
+ $('o_phone').value=owner;
+ $('krows').innerHTML=wk.length?wk.map(function(w){var L=sched.filter(function(s){return s.worker===w.name}),t=sumAmt(L),p=sumAmt(L.filter(function(s){return s.paid}));return '<tr><td><b>'+esc(w.name)+'</b></td><td><a href="tel:'+esc(w.phone)+'">'+esc(w.phone)+'</a></td><td>'+L.length+'</td><td>KSh '+t+'</td><td>KSh '+(t-p)+'</td><td class="nw"><button class="btn sm ghost" data-ke="'+esc(w.id)+'">Edit</button> <button class="btn sm ghost" data-kd="'+esc(w.id)+'">\uD83D\uDDD1</button></td></tr>'}).join(''):'<tr><td colspan="6" class="empty">\uD83D\uDC77 No workers yet. Add the first one above.</td></tr>';
+}
+function render(){renderHome();renderWork();renderSched();renderWorkers()}
+
+/* work */
+function resetWork(){editW=null;$('wf').reset();$('f_date').value=today();$('wsave').textContent='Add work';$('wft').innerHTML='&#10133; Add new work';$('wcancel').hidden=true}
+$('wcancel').onclick=resetWork;
+$('wf').onsubmit=function(e){e.preventDefault();var o={name:$('f_name').value.trim(),job:$('f_job').value.trim(),title:$('f_title').value.trim(),email:$('f_email').value.trim(),date:$('f_date').value,amount:$('f_amt').value,status:$('f_stat').value,pay:$('f_paid').checked?'Paid':'Not paid'};
+ if(editW){work=work.map(function(r){return String(r.id)===editW?Object.assign({},r,o):r});toast('Work updated')}
+ else{work.push(Object.assign({id:uid(),no:work.reduce(function(m,r){return Math.max(m,r.no||0)},0)+1},o));toast('Work added')}
+ save();resetWork();render()};
+$('wrows').onchange=function(e){var id=e.target.getAttribute('data-t');if(!id)return;work=work.map(function(r){return String(r.id)===id?Object.assign({},r,{pay:e.target.checked?'Paid':'Not paid'}):r});save();render()};
+$('wrows').onclick=function(e){var b=e.target.closest('button');if(!b)return;var id=b.getAttribute('data-e')||b.getAttribute('data-d');var r=work.filter(function(x){return String(x.id)===id})[0];if(!r)return;
+ if(b.getAttribute('data-e')){editW=String(r.id);$('f_name').value=r.name;$('f_job').value=r.job||'';$('f_title').value=r.title||'';$('f_email').value=r.email||'';$('f_date').value=r.date;$('f_amt').value=r.amount||'';$('f_stat').value=r.status;$('f_paid').checked=r.pay==='Paid';$('wsave').textContent='Update';$('wft').textContent='Edit work no. '+r.no;$('wcancel').hidden=false;try{window.scrollTo({top:0,behavior:'smooth'})}catch(x){}}
+ else ask('Delete this record?','Work no. '+r.no+' will be removed.',function(){work=work.filter(function(x){return String(x.id)!==id});save();render();toast('Deleted')})};
+['q','fs','fp'].forEach(function(i){$(i).oninput=renderWork});
+
+/* schedule */
+function resetSched(){editS=null;$('sf').reset();$('s_date').value=today();$('ssave').textContent='Save schedule';$('sft').innerHTML='&#128197; Schedule a work for a worker';$('scancel').hidden=true;renderSched()}
+$('scancel').onclick=resetSched;
+$('sf').onsubmit=function(e){e.preventDefault();if(!$('s_worker').value){toast('Add a worker first');return}
+ var o={worker:$('s_worker').value,title:$('s_title').value.trim(),person:$('s_person').value.trim(),date:$('s_date').value,time:$('s_time').value,amt:$('s_amt').value,meet:$('s_meet').value.trim(),details:$('s_details').value.trim()};
+ if(editS){sched=sched.map(function(s){return s.id===editS?Object.assign({},s,o):s});toast('Schedule updated')}else{sched.push(Object.assign({id:uid()},o));toast('Scheduled. Tap Send to worker.')}
+ save();resetSched();render()};
+$('slist').onchange=function(e){var id=e.target.getAttribute('data-sp');if(id)togglePaid(id,e.target.checked)};
+$('slist').onclick=function(e){var b=e.target.closest('button');if(!b)return;var id=b.getAttribute('data-send')||b.getAttribute('data-copy')||b.getAttribute('data-prev')||b.getAttribute('data-se')||b.getAttribute('data-sd');var s=sched.filter(function(x){return x.id===id})[0];if(!s)return;
+ if(b.getAttribute('data-send'))sendSched(id);
+ else if(b.getAttribute('data-copy')){var l=jobLink(s);if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(l).then(function(){toast('Link copied')}).catch(function(){prompt('Copy this link:',l)});else prompt('Copy this link:',l)}
+ else if(b.getAttribute('data-prev'))window.open(jobLink(s),'_blank');
+ else if(b.getAttribute('data-se')){editS=id;$('s_worker').value=s.worker;$('s_title').value=s.title;$('s_person').value=s.person||'';$('s_date').value=s.date;$('s_time').value=s.time;$('s_amt').value=s.amt||'';$('s_meet').value=s.meet||'';$('s_details').value=s.details||'';$('ssave').textContent='Update schedule';$('sft').textContent='Edit schedule';$('scancel').hidden=false;try{window.scrollTo({top:0,behavior:'smooth'})}catch(x){}}
+ else ask('Delete this schedule?',s.title,function(){sched=sched.filter(function(x){return x.id!==id});save();render();toast('Deleted')})};
+$('cf').onsubmit=function(e){e.preventDefault();try{applyConf($('cc').value.trim().split(/\s+/).pop());$('cf').reset()}catch(x){toast('That message is not valid')}};
+
+/* workers */
+function resetWorker(){editK=null;$('kf').reset();$('ksave').textContent='Add worker';$('kft').innerHTML='&#128119; Add a worker';$('kcancel').hidden=true}
+$('kcancel').onclick=resetWorker;
+$('kf').onsubmit=function(e){e.preventDefault();var nm=$('k_name').value.trim(),ph=$('k_phone').value.trim();
+ if(editK){var old=wk.filter(function(w){return String(w.id)===editK})[0];if(nm!==old.name)sched.forEach(function(s){if(s.worker===old.name)s.worker=nm});wk=wk.map(function(w){return String(w.id)===editK?{id:w.id,name:nm,phone:ph}:w});toast('Worker updated')}
+ else{wk.push({id:uid(),name:nm,phone:ph});toast('Worker added')}
+ save();resetWorker();render()};
+$('krows').onclick=function(e){var b=e.target.closest('button');if(!b)return;var id=b.getAttribute('data-ke')||b.getAttribute('data-kd');var w=wk.filter(function(x){return String(x.id)===id})[0];if(!w)return;
+ if(b.getAttribute('data-ke')){editK=String(w.id);$('k_name').value=w.name;$('k_phone').value=w.phone;$('ksave').textContent='Save changes';$('kft').textContent='Edit worker';$('kcancel').hidden=false;try{window.scrollTo({top:0,behavior:'smooth'})}catch(x){}}
+ else ask('Remove '+w.name+'?','Scheduled jobs for this worker stay in your list.',function(){wk=wk.filter(function(x){return String(x.id)!==id});save();render();toast('Worker removed')})};
+$('of').onsubmit=function(e){e.preventDefault();owner=$('o_phone').value.trim();save();toast('Number saved')};
+
+/* backup */
+$('bexp').onclick=function(){dl('work-tracker-backup-'+today()+'.json',JSON.stringify({work:work,schedules:sched,workers:wk,owner:owner},null,1))};
+$('bcsv').onclick=function(){var q=function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'};var rows=work.slice().sort(function(a,b){return a.no-b.no});
+ dl('work-log-'+today()+'.csv','\ufeff'+['No,Researcher,Work,Work title,Work email,Date,Amount (USD),Status,Payment'].concat(rows.map(function(r){return [r.no,r.name,r.job,r.title,r.email,r.date,r.amount,r.status,r.pay].map(q).join(',')})).join('\r\n'))};
+$('bimp').onchange=function(){var f=this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){try{var o=JSON.parse(rd.result);if(!Array.isArray(o.work))throw 0;
+ ask('Restore this backup?','Your current records will be replaced.',function(){work=o.work;sched=Array.isArray(o.schedules)?o.schedules:[];wk=Array.isArray(o.workers)?o.workers:[];owner=o.owner||owner;save();render();toast('Backup restored')})}catch(e){toast('That file is not a valid backup')}};rd.readAsText(f);this.value=''};
+
+/* start */
+var H=location.hash;
+if(H.indexOf('#j=')===0){try{workerMode(decJ(H.slice(3)))}catch(e){document.body.innerHTML='<p style="padding:24px;font-family:system-ui">This link is not valid. Please ask for a new one.</p>'}}
+else{
+ $('f_date').value=today();$('s_date').value=today();render();
+ if(H.indexOf('#c=')===0){try{applyConf(H)}catch(e){toast('That confirmation link is not valid')}try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+}
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
 </script>
 </body>
