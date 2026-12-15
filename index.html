@@ -88,7 +88,7 @@ tr.t td{background:#ffd9dd;font-weight:700}
 <input type="file" id="fi" accept=".json,application/json" style="display:none"></header>
 <main>
 <div class="bar">
-<input id="rn" placeholder="New study name"><input id="rb" class="sm" type="number" placeholder="Balance"><button id="addR">+ Add row</button>
+<input id="rn" placeholder="New study name"><input id="rr" class="sm" placeholder="Role"><input id="rb" class="sm" type="number" placeholder="Balance"><button id="addR">+ Add row</button>
 <span class="sep"></span>
 <input id="ctt" placeholder="Column title"><input id="ca" class="sm" type="number" step="any" placeholder="USD amount"><button id="addC">+ Add column</button>
 <span class="sep"></span><label class="rl">Row height <input type="range" id="rh" min="24" max="90" value="28"></label>
@@ -130,34 +130,34 @@ $("cn").onclick=function(){pending=null;$("cf").classList.remove("on")};
 $("cy").onclick=function(){var f=pending;pending=null;$("cf").classList.remove("on");if(f)f()};
 
 function hexRgb(h){h=(h||"#c4001a").replace("#","");return[parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)]}
-function getColor(k){if(k=="name"||k=="bal")return (S.colors||{})[k]||"";var c=S.cols.filter(function(x){return x.id==k})[0];return c&&c.color||""}
-function setColor(k,v){if(k=="name"||k=="bal"){S.colors=S.colors||{};S.colors[k]=v}else{S.cols.forEach(function(x){if(x.id==k)x.color=v})}}
+function getColor(k){if(k=="name"||k=="bal"||k=="role")return (S.colors||{})[k]||"";var c=S.cols.filter(function(x){return x.id==k})[0];return c&&c.color||""}
+function setColor(k,v){if(k=="name"||k=="bal"||k=="role"){S.colors=S.colors||{};S.colors[k]=v}else{S.cols.forEach(function(x){if(x.id==k)x.color=v})}}
 function paint(k){
   var v=getColor(k),r=hexRgb(v),lum=(0.299*r[0]+0.587*r[1]+0.114*r[2])/255;
   document.querySelectorAll('[data-col="'+k+'"]').forEach(function(el){
     if(el.tagName=="TH"){el.style.background=v||"";el.style.color=v?(lum>0.6?"#000":"#fff"):""}
     else el.style.background=v?"rgba("+r[0]+","+r[1]+","+r[2]+",.28)":""});
 }
-function W(k){var d={name:150,bal:105};return (S.w&&S.w[k])||d[k]||46}
+function W(k){var d={name:150,role:100,bal:105};return (S.w&&S.w[k])||d[k]||46}
 function render(){
   document.documentElement.style.setProperty("--rh",(S.rh||28)+"px");$("rh").value=S.rh||28;
-  var keys=["name"].concat(S.cols.map(function(c){return c.id})).concat(["bal"]);
+  var keys=["name","role"].concat(S.cols.map(function(c){return c.id})).concat(["bal"]);
   var tot=32+keys.reduce(function(a,k){return a+W(k)},0)+26;
   var h='<colgroup><col style="width:32px">';
   keys.forEach(function(k){h+='<col data-w="'+k+'" style="width:'+W(k)+'px">'});
   h+='<col style="width:26px"></colgroup><tr><th>NO</th>';
   function sw(k){return '<input type="color" class="cp" data-cp="'+k+'" value="'+(getColor(k)||"#c4001a")+'" title="Column colour"><span class="rz" data-rz="'+k+'" title="Drag to resize"></span>'}
-  h+='<th data-col="name">STUDY NAME<div class="tb2">'+sw("name")+'</div></th>';
+  h+='<th data-col="name">STUDY NAME<div class="tb2">'+sw("name")+'</div></th><th data-col="role"><input class="nm" data-rt="1" value="'+esc(S.roleTitle||"Role")+'"><div class="tb2">'+sw("role")+'</div></th>';
   S.cols.forEach(function(c,j){h+='<th class="c" data-col="'+c.id+'"><input class="nm" data-ct="'+j+'" value="'+esc(c.title)+'"><div class="tb2"><input type="color" class="cp" data-cp="'+c.id+'" value="'+(c.color||"#c4001a")+'" title="Column colour"><button class="x" data-dc="'+j+'" title="Delete column">×</button></div><span class="rz" data-rz="'+c.id+'" title="Drag to resize"></span></th>'});
   h+='<th class="bh" data-col="bal"><input class="nm" data-bt="1" value="'+esc(S.balTitle)+'"><div class="tb2">'+sw("bal")+'</div></th><th></th></tr>';
   S.rows.forEach(function(r,i){
-    h+='<tr><td><span class="no '+r.flag+'" data-fl="'+i+'">'+(i+1)+'</span></td><td data-col="name"><input class="nm" data-nm="'+i+'" value="'+esc(r.name)+'"></td>';
+    h+='<tr><td><span class="no '+r.flag+'" data-fl="'+i+'">'+(i+1)+'</span></td><td data-col="name"><input class="nm" data-nm="'+i+'" value="'+esc(r.name)+'"></td><td data-col="role"><input class="nm" data-rl="'+i+'" value="'+esc(r.role||"")+'"></td>';
     S.cols.forEach(function(c){h+='<td class="c" data-col="'+c.id+'"><input type="checkbox" data-r="'+i+'" data-c="'+c.id+'"'+(r.ch[c.id]?" checked":"")+'></td>'});
     h+='<td class="c" data-col="bal"><input class="bal" type="number" data-bl="'+i+'" value="'+esc(r.bal)+'"></td><td><button class="x" data-dr="'+i+'" title="Delete row">×</button></td></tr>';
   });
-  h+='<tr class="s"><td colspan="2">Emails done (count)</td>';
+  h+='<tr class="s"><td colspan="3">Emails done (count)</td>';
   S.cols.forEach(function(c){h+='<td class="c" data-cnt="'+c.id+'"></td>'});
-  h+='<td class="c" data-bsum="1"></td><td></td></tr><tr class="t"><td colspan="2">Total USD</td>';
+  h+='<td class="c" data-bsum="1"></td><td></td></tr><tr class="t"><td colspan="3">Total USD</td>';
   S.cols.forEach(function(c){h+='<td class="c" data-usd="'+c.id+'"></td>'});
   h+='<td class="c" data-all="1"></td><td></td></tr>';
   $("tb").innerHTML=h;$("tb").style.width=tot+"px";
@@ -181,6 +181,8 @@ $("tb").addEventListener("change",function(e){
   else if(d.nm!=null)S.rows[d.nm].name=t.value;
   else if(d.bl!=null)S.rows[d.bl].bal=t.value;
   else if(d.bt)S.balTitle=t.value;
+  else if(d.rl!=null)S.rows[d.rl].role=t.value;
+  else if(d.rt)S.roleTitle=t.value;
   else if(d.ct!=null){var c=S.cols[d.ct];c.title=t.value;var m=t.value.replace(/[^0-9.]/g,"");if(m!==""&&!isNaN(m))c.amt=parseFloat(m)}
   save();totals();
 });
@@ -200,8 +202,8 @@ function endDrag(){if(!drag)return;drag.el.classList.remove("on");drag=null;save
 $("tb").addEventListener("pointerup",endDrag);$("tb").addEventListener("pointercancel",endDrag);
 $("addR").onclick=function(){
   var n=$("rn"),b=$("rb"),ch={};S.cols.forEach(function(c){ch[c.id]=false});
-  S.rows.push({name:n.value.trim()||"New study",bal:b.value===""?0:Number(b.value),flag:"",ch:ch});
-  n.value="";b.value="";save();render();
+  S.rows.push({name:n.value.trim()||"New study",role:$("rr").value.trim(),bal:b.value===""?0:Number(b.value),flag:"",ch:ch});
+  n.value="";b.value="";$("rr").value="";save();render();
 };
 $("addC").onclick=function(){
   var t=$("ctt"),a=$("ca"),amt=parseFloat(a.value);if(isNaN(amt))amt=0;
