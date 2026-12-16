@@ -42,7 +42,9 @@ table{border-collapse:collapse;table-layout:fixed;background:#fff}
 td{height:var(--rh,28px)}
 th{position:sticky;top:0;z-index:2}
 tr.t td{position:sticky;bottom:0;z-index:1;height:auto;white-space:normal;word-break:break-all;border-top:2px solid var(--red)}
-.tv{font-weight:700;font-size:13px}
+.av{display:none;font-weight:700;font-size:12px;margin-left:3px;vertical-align:middle;color:#000}
+input[type=checkbox]:checked+.av{display:inline}
+.tv{font-weight:800;font-size:15px;color:var(--red)}
 .tc{font-size:10px;color:#8f0013;font-weight:400}
 .rz{position:absolute;top:0;right:-3px;width:7px;height:100%;cursor:col-resize;touch-action:none;z-index:3}
 .rz:hover,.rz.on{background:rgba(0,0,0,.35)}
@@ -163,11 +165,11 @@ function render(){
   h+='<td></td><td></td></tr>';
   S.rows.forEach(function(r,i){
     h+='<tr><td><span class="no '+r.flag+'" data-fl="'+i+'">'+(i+1)+'</span></td><td data-col="name"><input class="nm" data-nm="'+i+'" value="'+esc(r.name)+'"></td><td data-col="role"><input class="nm" data-rl="'+i+'" value="'+esc(r.role||"")+'"></td>';
-    S.cols.forEach(function(c){h+='<td class="c" data-col="'+c.id+'"><input type="checkbox" data-r="'+i+'" data-c="'+c.id+'"'+(r.ch[c.id]?" checked":"")+'></td>'});
+    S.cols.forEach(function(c){h+='<td class="c" data-col="'+c.id+'"><input type="checkbox" data-r="'+i+'" data-c="'+c.id+'"'+(r.ch[c.id]?" checked":"")+'><span class="av">'+money(c.amt||0)+'</span></td>'});
     h+='<td class="c" data-col="bal"><input class="bal" type="number" data-bl="'+i+'" value="'+esc(r.bal)+'"></td><td><button class="x" data-dr="'+i+'" title="Delete row">×</button></td></tr>';
   });
-  h+='<tr class="t"><td colspan="3">TOTAL USD<div class="tc">ticks × amount</div></td>';
-  S.cols.forEach(function(c){h+='<td class="c"><div class="tv" data-usd="'+c.id+'"></div><div class="tc" data-cnt="'+c.id+'"></div></td>'});
+  h+='<tr class="t"><td colspan="3">TOTAL USD</td>';
+  S.cols.forEach(function(c){h+='<td class="c"><div class="tv" data-usd="'+c.id+'"></div></td>'});
   h+='<td class="c"><div class="tv" data-all="1"></div><div class="tc" data-bsum="1"></div></td><td></td></tr>';
   $("tb").innerHTML=h;$("tb").style.width=tot+"px";
   keys.forEach(paint);totals();
@@ -176,8 +178,7 @@ function totals(){
   var g=0,bs=0;
   S.cols.forEach(function(c){
     var n=S.rows.filter(function(r){return r.ch[c.id]}).length,u=n*(Number(c.amt)||0);g+=u;
-    document.querySelector('[data-cnt="'+c.id+'"]').textContent=n+" × "+money(c.amt||0);
-    document.querySelector('[data-usd="'+c.id+'"]').textContent=money(u);
+    var el=document.querySelector('[data-usd="'+c.id+'"]');el.textContent=money(u);
   });
   S.rows.forEach(function(r){bs+=Number(r.bal)||0});
   document.querySelector("[data-bsum]").textContent="Balances: "+bs;
