@@ -62,6 +62,12 @@ th .x{color:inherit}
 .no.red{background:#e00;color:#fff}.no.blue{background:#0a0a7a;color:#fff}
 .x{background:none;border:0;color:#c33;padding:0 2px;font-size:15px}
 .x:hover{background:none;color:#000}
+tr.am td{background:#fff1f2;font-size:13px;color:#8f0013;font-weight:600}
+tr.am input{width:100%;border:1px solid var(--line);border-radius:4px;text-align:center;font:inherit;padding:1px;background:#fff}
+.sum{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.sum div{border:1px solid var(--red);border-radius:6px;padding:3px 8px;font-size:13px;background:#fff}
+.sum b{color:var(--red)}
+.sum .gt{background:var(--red);color:#fff}.sum .gt b{color:#fff}
 tr.s td{background:#fff1f2;font-weight:600}
 tr.t td{background:#ffd9dd;font-weight:700}
 .big{margin-top:12px;font-size:18px;font-weight:700;color:var(--red)}
@@ -95,6 +101,7 @@ tr.t td{background:#ffd9dd;font-weight:700}
 <input id="ctt" placeholder="Column title"><input id="ca" class="sm" type="number" step="any" placeholder="USD amount"><button id="addC">+ Add column</button>
 <span class="sep"></span><label class="rl">Row height <input type="range" id="rh" min="24" max="90" value="28"></label>
 </div>
+<div class="sum" id="sum"></div>
 <div class="wrap"><table id="tb"></table></div>
 <div class="big" id="grand"></div>
 <div class="hint">Tick a box when that email has done the study. Click a number to mark it red or blue. Deleting asks you to confirm first. Use Back up regularly to save a file you can restore later.</div>
@@ -153,6 +160,9 @@ function render(){
   h+='<th data-col="name">STUDY NAME<div class="tb2">'+sw("name")+'</div></th><th data-col="role"><input class="nm" data-rt="1" value="'+esc(S.roleTitle||"Role")+'"><div class="tb2">'+sw("role")+'</div></th>';
   S.cols.forEach(function(c,j){h+='<th class="c" data-col="'+c.id+'"><input class="nm" data-ct="'+j+'" value="'+esc(c.title)+'"><div class="tb2">'+wbt(c.id)+'<input type="color" class="cp" data-cp="'+c.id+'" value="'+(c.color||"#c4001a")+'" title="Column colour"><button class="x" data-dc="'+j+'" title="Delete column">×</button></div><span class="rz" data-rz="'+c.id+'" title="Drag to resize"></span></th>'});
   h+='<th class="bh" data-col="bal"><input class="nm" data-bt="1" value="'+esc(S.balTitle)+'"><div class="tb2">'+sw("bal")+'</div></th><th></th></tr>';
+  h+='<tr class="am"><td colspan="3">USD per email</td>';
+  S.cols.forEach(function(c,j){h+='<td class="c" data-col="'+c.id+'"><input type="number" step="any" data-am="'+j+'" value="'+esc(c.amt)+'"></td>'});
+  h+='<td></td><td></td></tr>';
   S.rows.forEach(function(r,i){
     h+='<tr><td><span class="no '+r.flag+'" data-fl="'+i+'">'+(i+1)+'</span></td><td data-col="name"><input class="nm" data-nm="'+i+'" value="'+esc(r.name)+'"></td><td data-col="role"><input class="nm" data-rl="'+i+'" value="'+esc(r.role||"")+'"></td>';
     S.cols.forEach(function(c){h+='<td class="c" data-col="'+c.id+'"><input type="checkbox" data-r="'+i+'" data-c="'+c.id+'"'+(r.ch[c.id]?" checked":"")+'></td>'});
@@ -176,6 +186,8 @@ function totals(){
   S.rows.forEach(function(r){bs+=Number(r.bal)||0});
   document.querySelector("[data-bsum]").textContent=bs;
   document.querySelector("[data-all]").textContent=money(g);
+  var sm="";S.cols.forEach(function(c){var n=S.rows.filter(function(r){return r.ch[c.id]}).length;sm+='<div>'+esc(c.title)+': '+n+' × '+money(c.amt)+' = <b>'+money(n*c.amt)+'</b></div>'});
+  sm+='<div class="gt">Total earned: <b>'+money(g)+'</b></div>';$("sum").innerHTML=sm;
   $("grand").textContent="Grand total: "+money(g)+" from "+S.rows.length+" emails";
 }
 $("tb").addEventListener("change",function(e){
@@ -186,8 +198,9 @@ $("tb").addEventListener("change",function(e){
   else if(d.bt)S.balTitle=t.value;
   else if(d.rl!=null)S.rows[d.rl].role=t.value;
   else if(d.rt)S.roleTitle=t.value;
+  else if(d.am!=null){var q=parseFloat(t.value);S.cols[d.am].amt=isNaN(q)?0:q}
   else if(d.ct!=null){var c=S.cols[d.ct];c.title=t.value;var m=t.value.replace(/[^0-9.]/g,"");if(m!==""&&!isNaN(m))c.amt=parseFloat(m)}
-  save();totals();
+  save();if(d.ct!=null||d.am!=null)render();else totals();
 });
 $("tb").addEventListener("click",function(e){
   var d=e.target.dataset;
