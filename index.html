@@ -41,8 +41,9 @@ header button{background:#fff;color:var(--red);border-color:#fff}
 table{border-collapse:collapse;table-layout:fixed;background:#fff}
 td{height:var(--rh,28px)}
 th{position:sticky;top:0;z-index:2}
-tr.s td{position:sticky;bottom:var(--rh,28px);z-index:1}
-tr.t td{position:sticky;bottom:0;z-index:1;font-size:16px}
+tr.t td{position:sticky;bottom:0;z-index:1;height:auto;white-space:normal;word-break:break-all;border-top:2px solid var(--red)}
+.tv{font-weight:700;font-size:13px}
+.tc{font-size:10px;color:#8f0013;font-weight:400}
 .rz{position:absolute;top:0;right:-3px;width:7px;height:100%;cursor:col-resize;touch-action:none;z-index:3}
 .rz:hover,.rz.on{background:rgba(0,0,0,.35)}
 th .tb2{display:flex;justify-content:center;align-items:center;gap:2px;flex-wrap:wrap}
@@ -66,11 +67,7 @@ th .x{color:inherit}
 .x:hover{background:none;color:#000}
 tr.am td{background:#fff1f2;font-size:13px;color:#8f0013;font-weight:600}
 tr.am input{width:100%;border:1px solid var(--line);border-radius:4px;text-align:center;font:inherit;padding:1px;background:#fff}
-.sum{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.sum div{border:1px solid var(--red);border-radius:6px;padding:3px 8px;font-size:13px;background:#fff}
-.sum b{color:var(--red)}
-.sum .gt{background:var(--red);color:#fff}.sum .gt b{color:#fff}
-tr.s td{background:#fff1f2;font-weight:600}
+/*x*/tr.s td{background:#fff1f2;font-weight:600}
 tr.t td{background:#ffd9dd;font-weight:700}
 .big{margin-top:12px;font-size:18px;font-weight:700;color:var(--red)}
 .hint{color:#666;font-size:13px;margin-top:6px}
@@ -103,7 +100,6 @@ tr.t td{background:#ffd9dd;font-weight:700}
 <input id="ctt" placeholder="Column title"><input id="ca" class="sm" type="number" step="any" placeholder="USD amount"><button id="addC">+ Add column</button>
 <span class="sep"></span><label class="rl">Row height <input type="range" id="rh" min="24" max="90" value="28"></label>
 </div>
-<div class="sum" id="sum"></div>
 <div class="wrap"><table id="tb"></table></div>
 <div class="big" id="grand"></div>
 <div class="hint">Tick a box when that email has done the study. Click a number to mark it red or blue. Deleting asks you to confirm first. Use Back up regularly to save a file you can restore later.</div>
@@ -149,7 +145,7 @@ function paint(k){
     if(el.tagName=="TH"){el.style.background=v||"";el.style.color=v?(lum>0.6?"#000":"#fff"):""}
     else el.style.background=v?"rgba("+r[0]+","+r[1]+","+r[2]+",.28)":""});
 }
-function W(k){var d={name:150,role:170,bal:120};return (S.w&&S.w[k])||d[k]||46}
+function W(k){var d={name:150,role:170,bal:120};return (S.w&&S.w[k])||d[k]||66}
 function render(){
   document.documentElement.style.setProperty("--rh",(S.rh||28)+"px");$("rh").value=S.rh||28;
   var keys=["name","role"].concat(S.cols.map(function(c){return c.id})).concat(["bal"]);
@@ -170,26 +166,22 @@ function render(){
     S.cols.forEach(function(c){h+='<td class="c" data-col="'+c.id+'"><input type="checkbox" data-r="'+i+'" data-c="'+c.id+'"'+(r.ch[c.id]?" checked":"")+'></td>'});
     h+='<td class="c" data-col="bal"><input class="bal" type="number" data-bl="'+i+'" value="'+esc(r.bal)+'"></td><td><button class="x" data-dr="'+i+'" title="Delete row">×</button></td></tr>';
   });
-  h+='<tr class="s"><td colspan="3">Emails done (count)</td>';
-  S.cols.forEach(function(c){h+='<td class="c" data-cnt="'+c.id+'"></td>'});
-  h+='<td class="c" data-bsum="1"></td><td></td></tr><tr class="t"><td colspan="3">Total USD</td>';
-  S.cols.forEach(function(c){h+='<td class="c" data-usd="'+c.id+'"></td>'});
-  h+='<td class="c" data-all="1"></td><td></td></tr>';
+  h+='<tr class="t"><td colspan="3">TOTAL USD<div class="tc">ticks × amount</div></td>';
+  S.cols.forEach(function(c){h+='<td class="c"><div class="tv" data-usd="'+c.id+'"></div><div class="tc" data-cnt="'+c.id+'"></div></td>'});
+  h+='<td class="c"><div class="tv" data-all="1"></div><div class="tc" data-bsum="1"></div></td><td></td></tr>';
   $("tb").innerHTML=h;$("tb").style.width=tot+"px";
   keys.forEach(paint);totals();
 }
 function totals(){
   var g=0,bs=0;
   S.cols.forEach(function(c){
-    var n=S.rows.filter(function(r){return r.ch[c.id]}).length,u=n*c.amt;g+=u;
-    document.querySelector('[data-cnt="'+c.id+'"]').textContent=n;
+    var n=S.rows.filter(function(r){return r.ch[c.id]}).length,u=n*(Number(c.amt)||0);g+=u;
+    document.querySelector('[data-cnt="'+c.id+'"]').textContent=n+" × "+money(c.amt||0);
     document.querySelector('[data-usd="'+c.id+'"]').textContent=money(u);
   });
   S.rows.forEach(function(r){bs+=Number(r.bal)||0});
-  document.querySelector("[data-bsum]").textContent=bs;
+  document.querySelector("[data-bsum]").textContent="Balances: "+bs;
   document.querySelector("[data-all]").textContent=money(g);
-  var sm="";S.cols.forEach(function(c){var n=S.rows.filter(function(r){return r.ch[c.id]}).length;sm+='<div>'+esc(c.title)+': '+n+' × '+money(c.amt)+' = <b>'+money(n*c.amt)+'</b></div>'});
-  sm+='<div class="gt">Total earned: <b>'+money(g)+'</b></div>';$("sum").innerHTML=sm;
   $("grand").textContent="Grand total: "+money(g)+" from "+S.rows.length+" emails";
 }
 $("tb").addEventListener("change",function(e){
