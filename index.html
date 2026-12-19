@@ -172,7 +172,7 @@ tr.t td{background:#ffd9dd;font-weight:700}
 <input id="b_ct" placeholder="Column title"><input id="b_ca" class="sm" type="number" step="any" placeholder="USD amount"><button id="b_addC">+ Add column</button>
 </div>
 <div class="wrap"><table id="btb"></table></div>
-<div class="hint">Tick a box to add that column's amount to the row. Set each column's amount in the "USD per email" row. Deleting asks you to confirm first. Saved with Back up.</div>
+<div class="hint">Tick a box to add that column's amount to the row. Set each column's amount in the "USD per email" row. Type the amount paid for the work in the Paid KSH box. Deleting asks you to confirm first. Saved with Back up.</div>
 </div>
 <div id="pJo" style="display:none">
 <div class="bbt">Redeemed to Jose</div>
@@ -409,18 +409,18 @@ function renderB(){
   B.cols.forEach(function(c,j){
     var r=hexRgb(c.color),lum=(0.299*r[0]+0.587*r[1]+0.114*r[2])/255,st=c.color?' style="background:'+c.color+';color:'+(lum>0.6?"#000":"#fff")+'"':'';
     h+='<th class="k c"'+st+'><input class="nm" data-bt="'+j+'" value="'+esc(c.title)+'"><div class="tb2"><input type="color" class="cp" data-bcp="'+j+'" value="'+(c.color||"#c4001a")+'" title="Column colour"><button class="x" data-bdc="'+j+'" title="Delete column">×</button></div></th>'});
-  h+='<th>Amount</th><th></th></tr><tr class="am"><td colspan="4">USD per email</td>';
+  h+='<th>Amount USD</th><th>Paid KSH</th><th></th></tr><tr class="am"><td colspan="4">USD per email</td>';
   B.cols.forEach(function(c,j){h+='<td class="c"><input type="number" step="any" data-bam="'+j+'" value="'+esc(c.amt)+'"></td>'});
-  h+='<td></td><td></td></tr>';
+  h+='<td></td><td></td><td></td></tr>';
   B.rows.forEach(function(r,i){
     h+='<tr><td>'+(i+1)+'</td><td class="e"><input class="nm" data-be="'+i+'" value="'+esc(r.email||"")+'"></td><td class="p"><input class="nm" data-bn="'+i+'" value="'+esc(r.name||"")+'"></td><td class="r"><input class="nm" data-br="'+i+'" value="'+esc(r.role||"")+'"></td>';
     B.cols.forEach(function(c){h+='<td class="c"'+(c.color?' style="background:'+hexA(c.color,.28)+'"':'')+'><input type="checkbox" data-bk="'+i+'" data-bc="'+c.id+'"'+(r.ch[c.id]?" checked":"")+'><span class="av">'+money(c.amt||0)+'</span></td>'});
-    h+='<td class="ra" data-ra="'+i+'"></td><td><button class="x" data-bdr="'+i+'" title="Delete row">×</button></td></tr>';
+    h+='<td class="ra" data-ra="'+i+'"></td><td><input class="nm" type="number" step="any" style="text-align:right;min-width:90px" data-bq="'+i+'" value="'+esc(r.ksh||"")+'" placeholder="KSH"></td><td><button class="x" data-bdr="'+i+'" title="Delete row">×</button></td></tr>';
   });
-  if(!B.rows.length)h+='<tr><td colspan="'+(B.cols.length+6)+'" style="text-align:center;color:#777">No rows yet. Add one above.</td></tr>';
+  if(!B.rows.length)h+='<tr><td colspan="'+(B.cols.length+7)+'" style="text-align:center;color:#777">No rows yet. Add one above.</td></tr>';
   h+='<tr class="t"><td colspan="4">TOTAL USD</td>';
   B.cols.forEach(function(c){h+='<td class="c"><div class="tv" data-bt2="'+c.id+'"></div></td>'});
-  h+='<td class="c"><div class="tv" data-bgt="1"></div></td><td></td></tr>';
+  h+='<td class="c"><div class="tv" data-bgt="1"></div></td><td class="c"><div class="tv" data-bksh="1"></div></td><td></td></tr>';
   $("btb").innerHTML=h;bsum();
 }
 function bsum(){
@@ -428,6 +428,7 @@ function bsum(){
   B.cols.forEach(function(c){var n=B.rows.filter(function(r){return r.ch[c.id]}).length,u=n*(Number(c.amt)||0);g+=u;var el=document.querySelector('[data-bt2="'+c.id+'"]');if(el)el.textContent=money(u)});
   B.rows.forEach(function(r,i){var a=0;B.cols.forEach(function(c){if(r.ch[c.id])a+=Number(c.amt)||0});var el=document.querySelector('[data-ra="'+i+'"]');if(el)el.textContent=money(a)});
   var el=document.querySelector("[data-bgt]");if(el)el.textContent=money(g);
+  var kt=B.rows.reduce(function(a,r){return a+(Number(r.ksh)||0)},0),ek=document.querySelector("[data-bksh]");if(ek)ek.textContent="KSH "+(Math.round(kt*100)/100).toLocaleString();
 }
 $("b_addR").onclick=function(){
   var ch={};S.bb.cols.forEach(function(c){ch[c.id]=false});
@@ -446,6 +447,7 @@ $("btb").addEventListener("change",function(e){
   else if(d.be!=null)B.rows[d.be].email=t.value;
   else if(d.bn!=null)B.rows[d.bn].name=t.value;
   else if(d.br!=null)B.rows[d.br].role=t.value;
+  else if(d.bq!=null)B.rows[d.bq].ksh=t.value===""?0:Number(t.value);
   else if(d.bam!=null){var q=parseFloat(t.value);B.cols[d.bam].amt=isNaN(q)?0:q}
   else if(d.bt!=null){var c=B.cols[d.bt];c.title=t.value;var m=t.value.replace(/[^0-9.]/g,"");if(m!==""&&!isNaN(m))c.amt=parseFloat(m)}
   else return;
@@ -489,14 +491,14 @@ function renderJ(){
   ensureIds();
   var I1=jItems1(),I2=jItems2(),h='<tr><th>NO</th><th>Name / Email</th>';
   S.cols.forEach(function(c){h+='<th class="c">'+esc(c.title)+'</th>'});
-  h+='<th>Balance in app</th><th>Added from Expert</th><th>Balance now</th><th>Sent to Jose</th><th>Redeems</th><th></th></tr>';
+  h+='<th>Balance in app</th><th>Sent to Jose</th><th>Redeems</th><th></th></tr>';
   I1.forEach(function(it,i){
     h+='<tr><td>'+(i+1)+'</td><td class="e"><input data-jn="'+it.k+'" value="'+esc((it.t=="m"?it.r.email:it.r.name)||"")+'"></td>';
     S.cols.forEach(function(c){h+='<td class="ex">'+(it.t=="x"&&it.r.ch&&it.r.ch[c.id]?money(c.amt||0):'')+'</td>'});
-    h+='<td class="m"><input type="number" step="any" data-jb="'+it.k+'" value="'+esc(it.r.bal)+'"></td><td class="v" data-jd="'+it.k+'"></td><td class="g" data-ja="'+it.k+'"></td><td class="v" data-js="'+it.k+'"></td><td class="v" data-jr="'+it.k+'"></td><td>'+(it.t=="m"?'<button class="x" data-jde="'+it.k+'" title="Delete email">×</button>':'')+'</td></tr>';
+    h+='<td class="m"><input type="number" step="any" data-jb="'+it.k+'" value="'+esc(it.r.bal)+'"></td><td class="v" data-js="'+it.k+'"></td><td class="v" data-jr="'+it.k+'"></td><td>'+(it.t=="m"?'<button class="x" data-jde="'+it.k+'" title="Delete email">×</button>':'')+'</td></tr>';
   });
-  if(!I1.length)h+='<tr><td colspan="'+(S.cols.length+8)+'" style="text-align:center;color:#777">No rows yet.</td></tr>';
-  h+='<tr class="tt"><td colspan="'+(2+S.cols.length)+'">TOTAL</td><td data-t="b"></td><td data-t="d"></td><td data-t="a"></td><td data-t="s"></td><td data-t="n"></td><td></td></tr>';
+  if(!I1.length)h+='<tr><td colspan="'+(S.cols.length+6)+'" style="text-align:center;color:#777">No rows yet.</td></tr>';
+  h+='<tr class="tt"><td colspan="'+(2+S.cols.length)+'">TOTAL</td><td data-t="b"></td><td data-t="s"></td><td data-t="n"></td><td></td></tr>';
   $("jem").innerHTML=h;
   $("jlg").innerHTML=logHtml(I1,/^[xm]:/);
   var h2='<tr><th>NO</th><th>Date</th><th>Work title</th><th>Researcher</th><th>Done by</th><th>Status</th><th>Client</th><th>USD</th><th>KSH</th><th>Paid to worker</th><th>Balance (received)</th><th>Sent to Jose</th><th>Balance after redeem</th><th>Redeems</th></tr>';
@@ -517,10 +519,10 @@ function jsum(){
   I1.forEach(function(it){
     var b=Number(it.r.bal)||0,d=it.t=="x"?earnedOf(it.r):0,s=sentOf(it.k),a=b+d,n=cntOf(it.k);
     T.b+=b;T.d+=d;T.s+=s;T.a+=a;T.n+=n;
-    tx(q("data-jd",it.k),money(d));tx(q("data-js",it.k),money(s));tx(q("data-ja",it.k),money(a),a<0);tx(q("data-jr",it.k),n);
+    tx(q("data-js",it.k),money(s));tx(q("data-jr",it.k),n);
   });
   var g=function(k){return document.querySelector('[data-t="'+k+'"]')};
-  tx(g("b"),money(T.b));tx(g("d"),money(T.d));tx(g("s"),money(T.s));tx(g("a"),money(T.a));tx(g("n"),T.n);
+  tx(g("b"),money(T.b));tx(g("s"),money(T.s));tx(g("n"),T.n);
   I2.forEach(function(it){
     var w=it.r,r=recvOf(w),s=sentOf(it.k),a=r-s,n=cntOf(it.k);
     U.usd+=Number(w.usd)||0;U.ksh+=Number(w.ksh)||0;U.r+=r;U.s+=s;U.a+=a;U.n+=n;
@@ -530,7 +532,7 @@ function jsum(){
   var u=function(k){return document.querySelector('[data-u="'+k+'"]')};
   tx(u("usd"),money(U.usd));tx(u("ksh"),Math.round(U.ksh*100)/100);tx(u("r"),money(U.r));tx(u("s"),money(U.s));tx(u("a"),money(U.a));tx(u("n"),U.n);
   var ty=function(re){var o={};S.jose.log.forEach(function(l){if(!re.test(l.k||""))return;var k=(l.type||"").trim()||"No type";o[k]=(o[k]||0)+(Number(l.amt)||0)});return Object.keys(o).map(function(k){return '<div>'+esc(k)+': <b>'+money(o[k])+'</b></div>'}).join("")};
-  $("jsum").innerHTML='<div>Rows: <b>'+I1.length+'</b></div><div>Balance in app: <b>'+money(T.b)+'</b></div><div>Added from Expert: <b>'+money(T.d)+'</b></div><div>Sent to Jose: <b>'+money(T.s)+'</b></div><div>Balance now: <b>'+money(T.a)+'</b></div>'+ty(/^[xm]:/);
+  $("jsum").innerHTML='<div>Rows: <b>'+I1.length+'</b></div><div>Balance in app: <b>'+money(T.b)+'</b></div><div>Sent to Jose: <b>'+money(T.s)+'</b></div>'+ty(/^[xm]:/);
   $("jsum2").innerHTML='<div>Jobs: <b>'+I2.length+'</b></div><div>Client paid (balance): <b>'+money(U.r)+'</b></div><div>Client unpaid: <b>'+money(unpaid)+'</b></div><div>Sent to Jose: <b>'+money(U.s)+'</b></div><div>Balance after redeem: <b>'+money(U.a)+'</b></div>'+ty(/^w:/);
 }
 function addRedeem(p){
