@@ -82,6 +82,26 @@ tr.t td{background:#ffd9dd;font-weight:700}
 .box .row{display:flex;gap:8px;justify-content:center;margin-top:8px}
 .err{color:#c00;min-height:18px;font-size:13px}
 #app,#calc{display:none}
+.tabs{display:flex;gap:6px;margin-bottom:12px;border-bottom:3px solid var(--red)}
+.tab{background:#fff;color:var(--red);border:1px solid var(--red);border-bottom:0;border-radius:8px 8px 0 0;font-weight:700;padding:8px 16px}
+.tab.on{background:var(--red);color:#fff}
+.wf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-bottom:10px;max-width:980px}
+.wf input,.wf select,.wk2 select,.wk2 input{padding:7px;border:1px solid var(--line);border-radius:6px;font:inherit;background:#fff;color:#222;min-width:0}
+.wf label.ck{display:flex;align-items:center;gap:6px;font-size:14px}
+.wsum{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.wsum div{border:1px solid var(--red);border-radius:6px;padding:3px 8px;font-size:13px;background:#fff}
+.wsum b{color:var(--red)}
+.wk2{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}
+#wtb{border-collapse:collapse;table-layout:auto}
+#wtb th{position:sticky;top:0;z-index:2;white-space:nowrap}
+#wtb td input,#wtb td select{border:1px solid transparent;background:transparent;font:inherit;color:inherit;padding:3px;width:100%}
+#wtb td input:focus,#wtb td select:focus{border-color:var(--red);background:#fff}
+#wtb td.t input{min-width:160px}#wtb td.p input{min-width:120px}#wtb td.e input{min-width:170px}#wtb td.m input{width:72px;text-align:right}#wtb td.d input{min-width:118px}
+#wtb select[data-st="Terminated"]{color:#c00;font-weight:700}
+#wtb select[data-st="Completed"]{font-weight:700;color:#0a6b2a}
+#wtb select[data-f="paid"][data-v="Paid"]{font-weight:700;color:#0a6b2a}
+#wtb select[data-f="paid"][data-v="Unpaid"]{color:#c00}
+#wtb tr.term td{background:#f3f3f3}
 </style>
 </head>
 <body>
@@ -96,6 +116,8 @@ tr.t td{background:#ffd9dd;font-weight:700}
 <button id="bk">Back up (save)</button><button id="rs">Restore</button><button id="lo">Lock</button>
 <input type="file" id="fi" accept=".json,application/json" style="display:none"></header>
 <main>
+<div class="tabs"><button class="tab on" data-t="exp">EXPERT</button><button class="tab" data-t="wk">WORK TRACKER</button></div>
+<div id="pExp">
 <div class="bar">
 <input id="rn" placeholder="New study name"><input id="rr" class="sm" placeholder="Role"><input id="rb" class="sm" type="number" placeholder="Balance"><button id="addR">+ Add row</button>
 <span class="sep"></span>
@@ -105,6 +127,20 @@ tr.t td{background:#ffd9dd;font-weight:700}
 <div class="wrap"><table id="tb"></table></div>
 <div class="big" id="grand"></div>
 <div class="hint">Tick a box when that email has done the study. Click a number to mark it red or blue. Deleting asks you to confirm first. Use Back up regularly to save a file you can restore later.</div>
+</div>
+<div id="pWk" style="display:none">
+<div class="wf">
+<input id="w_title" placeholder="Work title"><input id="w_res" placeholder="Researcher name"><input id="w_em" placeholder="Email"><input id="w_wem" placeholder="Work email"><input id="w_by" placeholder="Done by"><input id="w_usd" type="number" step="any" placeholder="Amount USD"><input id="w_ksh" type="number" step="any" placeholder="Worker amount KSH"><input id="w_date" type="date">
+<select id="w_paid"><option>Unpaid</option><option>Paid</option></select>
+<select id="w_st"><option>Pending</option><option>Done</option><option>Completed</option><option>Terminated</option></select>
+<label class="ck"><input type="checkbox" id="w_wp"> Paid to worker</label>
+<button id="w_add">+ Add work</button>
+</div>
+<div class="wk2"><input id="w_q" placeholder="Search title, name, email..."><select id="w_fs"><option value="">All status</option><option>Pending</option><option>Done</option><option>Completed</option><option>Terminated</option></select><select id="w_fp"><option value="">Paid &amp; unpaid</option><option value="Paid">Client paid</option><option value="Unpaid">Client unpaid</option><option value="wp">Paid to worker</option><option value="wu">Not paid to worker</option></select></div>
+<div class="wsum" id="wsum"></div>
+<div class="wrap"><table id="wtb"></table></div>
+<div class="hint">Everything here is saved with the backup. Deleting asks you to confirm first. Totals follow your search and filters.</div>
+</div>
 </main></div>
 
 <script>
@@ -129,6 +165,7 @@ function seed(){
 }
 var S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.cols||!S.rows)S=seed();
+S.work=S.work||[];
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
 function money(n){return "$"+(Math.round(n*100)/100).toLocaleString()}
@@ -239,11 +276,81 @@ $("fi").onchange=function(){
   rd.onload=function(){
     var o;try{o=JSON.parse(rd.result)}catch(e){}
     if(!o||!o.cols||!o.rows){ask("Not a valid backup","That file is not an EXPERT IQ backup.","OK",null);return}
-    ask("Restore backup?","Your current data will be replaced by the backup ("+o.rows.length+" rows).","Yes, restore",function(){S=o;save();render()});
+    ask("Restore backup?","Your current data will be replaced by the backup ("+o.rows.length+" rows).","Yes, restore",function(){S=o;S.work=S.work||[];save();render();renderW()});
   };
   rd.readAsText(f);
 };
 render();
+/* work tracker */
+function today(){var d=new Date(),p=function(n){return String(n).padStart(2,"0")};return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())}
+$("w_date").value=today();
+var STS=["Pending","Done","Completed","Terminated"];
+function opts(arr,v){return arr.map(function(a){return '<option'+(a==v?" selected":"")+'>'+a+'</option>'}).join("")}
+function wlist(){
+  var q=$("w_q").value.trim().toLowerCase(),fs=$("w_fs").value,fp=$("w_fp").value;
+  return S.work.filter(function(w){
+    if(fs&&w.st!=fs)return false;
+    if(fp=="Paid"||fp=="Unpaid"){if(w.paid!=fp)return false}
+    if(fp=="wp"&&!w.wp)return false;
+    if(fp=="wu"&&w.wp)return false;
+    if(q){var t=[w.title,w.res,w.em,w.wem,w.by,w.date].join(" ").toLowerCase();if(t.indexOf(q)<0)return false}
+    return true});
+}
+function renderW(){
+  var L=wlist(),h='<tr><th>NO</th><th>Date</th><th>Work title</th><th>Researcher</th><th>Email</th><th>Work email</th><th>Done by</th><th>USD</th><th>KSH</th><th>Client</th><th>Paid to worker</th><th>Status</th><th></th></tr>';
+  L.forEach(function(w,i){
+    h+='<tr'+(w.st=="Terminated"?' class="term"':'')+'><td>'+(i+1)+'</td>'
+    +'<td class="d"><input type="date" data-w="'+w.id+'" data-f="date" value="'+esc(w.date||"")+'"></td>'
+    +'<td class="t"><input data-w="'+w.id+'" data-f="title" value="'+esc(w.title||"")+'"></td>'
+    +'<td class="p"><input data-w="'+w.id+'" data-f="res" value="'+esc(w.res||"")+'"></td>'
+    +'<td class="e"><input data-w="'+w.id+'" data-f="em" value="'+esc(w.em||"")+'"></td>'
+    +'<td class="e"><input data-w="'+w.id+'" data-f="wem" value="'+esc(w.wem||"")+'"></td>'
+    +'<td class="p"><input data-w="'+w.id+'" data-f="by" value="'+esc(w.by||"")+'"></td>'
+    +'<td class="m"><input type="number" step="any" data-w="'+w.id+'" data-f="usd" value="'+esc(w.usd)+'"></td>'
+    +'<td class="m"><input type="number" step="any" data-w="'+w.id+'" data-f="ksh" value="'+esc(w.ksh)+'"></td>'
+    +'<td><select data-w="'+w.id+'" data-f="paid" data-v="'+w.paid+'">'+opts(["Unpaid","Paid"],w.paid)+'</select></td>'
+    +'<td class="c"><input type="checkbox" data-w="'+w.id+'" data-f="wp"'+(w.wp?" checked":"")+'></td>'
+    +'<td><select data-w="'+w.id+'" data-f="st" data-st="'+w.st+'">'+opts(STS,w.st)+'</select></td>'
+    +'<td><button class="x" data-wd="'+w.id+'" title="Delete">×</button></td></tr>';
+  });
+  if(!L.length)h+='<tr><td colspan="13" style="text-align:center;color:#777">No work yet. Add one above.</td></tr>';
+  $("wtb").innerHTML=h;wsum();
+}
+function wsum(){
+  var L=wlist(),u=0,pu=0,k=0,pk=0;
+  L.forEach(function(w){var a=Number(w.usd)||0,b=Number(w.ksh)||0;u+=a;k+=b;if(w.paid=="Paid")pu+=a;if(w.wp)pk+=b});
+  var n=function(x){return Math.round(x*100)/100},c=function(st){return L.filter(function(w){return w.st==st}).length};
+  $("wsum").innerHTML='<div>Jobs: <b>'+L.length+'</b></div><div>Completed: <b>'+c("Completed")+'</b></div><div>Done: <b>'+c("Done")+'</b></div><div>Terminated: <b>'+c("Terminated")+'</b></div>'
+   +'<div>Total USD: <b>$'+n(u).toLocaleString()+'</b></div><div>Client paid: <b>$'+n(pu).toLocaleString()+'</b></div><div>Client unpaid: <b>$'+n(u-pu).toLocaleString()+'</b></div>'
+   +'<div>Total KSH: <b>'+n(k).toLocaleString()+'</b></div><div>Paid to workers: <b>'+n(pk).toLocaleString()+'</b></div><div>Owed to workers: <b>'+n(k-pk).toLocaleString()+'</b></div>';
+}
+$("w_add").onclick=function(){
+  var v=function(i){return $(i).value.trim()};
+  S.work.unshift({id:"w"+Date.now()+Math.floor(Math.random()*1000),date:$("w_date").value||today(),title:v("w_title"),res:v("w_res"),em:v("w_em"),wem:v("w_wem"),by:v("w_by"),usd:v("w_usd")===""?0:Number(v("w_usd")),ksh:v("w_ksh")===""?0:Number(v("w_ksh")),paid:$("w_paid").value,wp:$("w_wp").checked,st:$("w_st").value});
+  ["w_title","w_res","w_em","w_wem","w_by","w_usd","w_ksh"].forEach(function(i){$(i).value=""});
+  $("w_wp").checked=false;$("w_paid").value="Unpaid";$("w_st").value="Pending";$("w_date").value=today();
+  save();renderW();
+};
+$("wtb").addEventListener("change",function(e){
+  var t=e.target,id=t.dataset.w,f=t.dataset.f;if(!id)return;
+  var w=S.work.filter(function(x){return x.id==id})[0];if(!w)return;
+  if(f=="wp")w.wp=t.checked;
+  else if(f=="usd"||f=="ksh")w[f]=t.value===""?0:Number(t.value);
+  else w[f]=t.value;
+  save();
+  if(f=="st"||f=="paid"||f=="wp")renderW();else wsum();
+});
+$("wtb").addEventListener("click",function(e){
+  var id=e.target.dataset.wd;if(!id)return;
+  var w=S.work.filter(function(x){return x.id==id})[0];if(!w)return;
+  ask("Delete this work?",(w.title||"Untitled")+(w.res?" ("+w.res+")":"")+" will be removed.","Yes, delete",function(){S.work=S.work.filter(function(x){return x.id!=id});save();renderW()});
+});
+["w_q","w_fs","w_fp"].forEach(function(i){$(i).addEventListener("input",renderW)});
+document.querySelectorAll(".tab").forEach(function(b){b.onclick=function(){
+  document.querySelectorAll(".tab").forEach(function(x){x.classList.toggle("on",x==b)});
+  $("pExp").style.display=b.dataset.t=="exp"?"block":"none";$("pWk").style.display=b.dataset.t=="wk"?"block":"none";
+}});
+renderW();
 /* calculator (no eval) */
 (function(){
   var cur="0",prev=null,op=null,fresh=false,g=$("cg");
