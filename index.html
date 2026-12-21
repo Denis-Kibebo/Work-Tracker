@@ -125,6 +125,11 @@ tr.t td{background:#ffd9dd;font-weight:700}
 .jt td.ex{font-size:12px;text-align:center;font-weight:700}
 .jt tr.term td{background:#f3f3f3}
 .jn{font-size:12px;font-weight:400;color:#666}
+.dotrow{height:22px}
+#hdot{float:right;width:16px;height:16px;border-radius:50%;padding:0;background:#1e6bff;border:2px solid #fff;box-shadow:0 0 0 1px #1e6bff;cursor:pointer}
+#hdot:hover{background:#0b4fd6}#hdot.open{background:#fff;border-color:#1e6bff;box-shadow:none}
+#rdot{margin-left:auto;align-self:center;width:12px;height:12px;border-radius:50%;padding:0;background:#e00;border:1px solid #fff;box-shadow:0 0 0 1px #e00;cursor:pointer}
+#rdot:hover{background:#a00}
 </style>
 </head>
 <body>
@@ -134,22 +139,24 @@ tr.t td{background:#ffd9dd;font-weight:700}
 <div class="ov" id="cf"><div class="box"><h2 id="ct">Delete?</h2><div id="cm"></div><div class="row"><button class="ghost" id="cn">Cancel</button><button id="cy">Yes, delete</button></div></div></div>
 
 <div id="calc"><div class="ch"><span>Calculator</span><button id="cm2" title="Minimize">–</button></div><div id="cb"><div id="cx"></div><div id="cd">0</div><div id="cg"></div></div></div>
+<div class="ov" id="pm"><div class="box"><h2>Password</h2><input id="pm_pw" type="password" inputmode="numeric" autocomplete="off" placeholder="Password"><div class="err" id="pm_e"></div><div class="row"><button class="ghost" id="pm_c">Cancel</button><button id="pm_o">OK</button></div></div></div>
 <div id="app">
 <header><img src="icon.svg" alt=""><h1>EXPERT IQ</h1>
 <button id="bk">Back up (save)</button><button id="rs">Restore</button><button id="lo">Lock</button>
 <input type="file" id="fi" accept=".json,application/json" style="display:none"></header>
 <main>
-<div class="tabs"><button class="tab on" data-t="exp">EXPERT</button><button class="tab" data-t="wk">WORK TRACKER</button><button class="tab" data-t="bb">BRO BEN SURVEYS</button><button class="tab" data-t="jo">REDEEMED TO JOSE</button></div>
+<div class="tabs"><button class="tab on" data-t="exp">EXPERT</button><button class="tab" data-t="wk">WORK TRACKER</button><button class="tab" data-t="bb">BRO BEN SURVEYS</button><button class="tab" data-t="jo">REDEEMED TO JOSE</button><button id="rdot"></button></div>
 <div id="pExp">
-<div class="bar">
+<div class="bar" id="eb">
 <input id="rn" placeholder="New study name"><input id="rr" class="sm" placeholder="Role"><input id="rb" class="sm" type="number" placeholder="Balance"><button id="addR">+ Add row</button>
 <span class="sep"></span>
 <input id="ctt" placeholder="Column title"><input id="ca" class="sm" type="number" step="any" placeholder="USD amount"><button id="addC">+ Add column</button>
 <span class="sep"></span><label class="rl">Row height <input type="range" id="rh" min="24" max="90" value="28"></label>
 </div>
+<div class="dotrow"><button id="hdot"></button></div>
 <div class="wrap"><table id="tb"></table></div>
 <div class="big" id="grand"></div>
-<div class="hint">Tick a box when that email has done the study. Click a number to mark it red or blue. Deleting asks you to confirm first. Use Back up regularly to save a file you can restore later.</div>
+<div class="hint" id="eh">Tick a box when that email has done the study. Click a number to mark it red or blue. Deleting asks you to confirm first. Use Back up regularly to save a file you can restore later.</div>
 </div>
 <div id="pWk" style="display:none">
 <div class="wf">
@@ -176,12 +183,13 @@ tr.t td{background:#ffd9dd;font-weight:700}
 </div>
 <div id="pJo" style="display:none">
 <div class="bbt">Redeemed to Jose</div>
-<div class="jh">1. EXPERT balances <span class="jn">taken from the Expert panel. Amounts ticked there are added to the balance.</span></div>
+<div id="jx1"><div class="jh">1. EXPERT balances <span class="jn">taken from the Expert panel. Amounts ticked there are added to the balance.</span></div>
 <div class="bar"><input id="j_em" placeholder="Other email (not in Expert)"><input id="j_bal" class="sm" type="number" step="any" placeholder="Balance USD"><button id="j_addE">+ Add other email</button></div>
 <div class="wsum" id="jsum"></div>
 <div class="wrap"><table id="jem" class="jt"></table></div>
 <div class="bar"><select id="j_sel" style="padding:8px;border:1px solid var(--line);border-radius:6px;min-width:200px"></select><input id="j_type" list="gct" placeholder="Gift card type" style="width:150px"><datalist id="gct"><option>Amazon</option><option>iTunes</option><option>Apple</option><option>Google Play</option><option>Steam</option><option>Visa</option><option>Walmart</option><option>Target</option><option>eBay</option><option>Netflix</option></datalist><input id="j_amt" class="sm" type="number" step="any" placeholder="USD sent"><input id="j_date" type="date" style="width:140px"><input id="j_note" placeholder="Note (optional)"><button id="j_addL">+ Add redeem</button></div>
 <div class="wrap"><table id="jlg" class="jt"></table></div>
+</div>
 <div class="jh">2. WORK TRACKER balances <span class="jn">taken from the Work Tracker panel. Balance = USD of jobs the client has paid (terminated jobs left out).</span></div>
 <div class="wsum" id="jsum2"></div>
 <div class="wrap"><table id="jwk" class="jt"></table></div>
@@ -199,7 +207,7 @@ function unlock(){$("login").classList.remove("on");$("app").style.display="bloc
 try{if(sessionStorage.getItem("eiq")==="1")unlock()}catch(e){}
 function tryPw(){if(hs($("pw").value)===PH){$("pe").textContent="";$("pw").value="";unlock()}else{$("pe").textContent="Wrong password"}}
 $("go").onclick=tryPw;$("pw").onkeydown=function(e){if(e.key==="Enter")tryPw()};
-$("lo").onclick=function(){try{sessionStorage.removeItem("eiq")}catch(e){}$("app").style.display="none";$("calc").style.display="none";$("login").classList.add("on")};
+$("lo").onclick=function(){S.hide.on=true;S.xh=true;applyXH();try{sessionStorage.removeItem("eiq")}catch(e){}$("app").style.display="none";$("calc").style.display="none";$("login").classList.add("on")};
 
 var N="Mary Harrison,Charles Thomas,Sarah Johnson,Isabella Markswell,Lyne Bever,Erickson Mark,Albert Collins,Ryan Ritcher,Henry Patrick,Daniel Smith,Kevin Hicks,Abraham Lawrence,Desmond Dantez,Winston Silva,Paul Benson,Mathew Collins,Andrew Jameson,Stephen Marks,Charles Graham,Richard Bennete,Rosemary,Benjamin Hayes,Gideon Smith,John Jacob,Harrison Adams,Darius Scott,John Samson,RobertG,Lucas Reed,Gary Kail,Paul Vransecic,Jacob Sullivan,Andrew Jones,Isaac Gregory".split(",");
 var P={1:"110111",2:"110111",3:"110110",4:"111110",5:"111110",6:"110110",7:"010110",12:"111110",13:"100110",14:"010010",15:"010110",16:"010110",17:"010110",26:"110111",27:"111111",28:"110111",33:"100110",34:"000110"};
@@ -214,6 +222,8 @@ function seed(){
 var S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.cols||!S.rows)S=seed();
 S.work=S.work||[];
+var LOCKN=6;
+if(!S.hide)S.hide={};S.hide.on=true;S.xh=true;
 S.bb=S.bb||{cols:[],rows:[]};
 S.jose=S.jose||{emails:[],log:[]};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -235,7 +245,15 @@ function paint(k){
     else el.style.background=v?"rgba("+r[0]+","+r[1]+","+r[2]+",.28)":""});
 }
 function W(k){var d={name:150,role:170,bal:120};return (S.w&&S.w[k])||d[k]||66}
+function renderLocked(){
+  $("eb").style.display="none";$("eh").style.display="none";$("grand").textContent="";
+  var h='<tr><th style="width:44px">NO</th><th>STUDY NAME</th><th>Surveys</th></tr>';
+  S.rows.slice(0,LOCKN).forEach(function(r,i){var a=[];S.cols.forEach(function(c){if(r.ch&&r.ch[c.id])a.push(money(c.amt||0))});h+='<tr><td>'+(i+1)+'</td><td>'+esc(r.name)+'</td><td style="font-weight:700">'+(a.join(", ")||"-")+'</td></tr>'});
+  $("tb").innerHTML=h;$("tb").style.width="auto";$("tb").style.tableLayout="auto";$("hdot").className="";
+}
 function render(){
+  if(S.hide.on){renderLocked();return}
+  $("eb").style.display="";$("eh").style.display="";$("tb").style.tableLayout="";$("hdot").className="open";
   document.documentElement.style.setProperty("--rh",(S.rh||28)+"px");$("rh").value=S.rh||28;
   var keys=["name","role"].concat(S.cols.map(function(c){return c.id})).concat(["bal"]);
   var tot=32+keys.reduce(function(a,k){return a+W(k)},0)+26;
@@ -252,7 +270,7 @@ function render(){
   h+='<td></td><td></td></tr>';
   S.rows.forEach(function(r,i){
     h+='<tr><td><span class="no '+r.flag+'" data-fl="'+i+'">'+(i+1)+'</span></td><td data-col="name"><input class="nm" data-nm="'+i+'" value="'+esc(r.name)+'"></td><td data-col="role"><input class="nm" data-rl="'+i+'" value="'+esc(r.role||"")+'"></td>';
-    S.cols.forEach(function(c){h+='<td class="c" data-col="'+c.id+'"><input type="checkbox" data-r="'+i+'" data-c="'+c.id+'"'+(r.ch[c.id]?" checked":"")+'><span class="av">'+money(c.amt||0)+'</span></td>'});
+    S.cols.forEach(function(c){h+=hidRow(i)?'<td class="c" data-col="'+c.id+'" style="color:#bbb">•</td>':'<td class="c" data-col="'+c.id+'"><input type="checkbox" data-r="'+i+'" data-c="'+c.id+'"'+(r.ch[c.id]?" checked":"")+'><span class="av">'+money(c.amt||0)+'</span></td>'});
     h+='<td class="c" data-col="bal"><input class="bal" type="number" data-bl="'+i+'" value="'+esc(r.bal)+'"></td><td><button class="x" data-dr="'+i+'" title="Delete row">×</button></td></tr>';
   });
   h+='<tr class="t"><td colspan="3">TOTAL USD</td>';
@@ -262,15 +280,16 @@ function render(){
   keys.forEach(paint);totals();
 }
 function totals(){
+  if(S.hide.on)return;
   var g=0,bs=0;
   S.cols.forEach(function(c){
     var n=S.rows.filter(function(r){return r.ch[c.id]}).length,u=n*(Number(c.amt)||0);g+=u;
-    var el=document.querySelector('[data-usd="'+c.id+'"]');el.textContent=money(u);
+    var el=document.querySelector('[data-usd="'+c.id+'"]');el.textContent=S.hide.on?"•••":money(u);
   });
   S.rows.forEach(function(r){bs+=Number(r.bal)||0});
   document.querySelector("[data-bsum]").textContent="Balances: "+bs;
-  document.querySelector("[data-all]").textContent=money(g);
-  $("grand").textContent="Grand total: "+money(g)+" from "+S.rows.length+" emails";
+  document.querySelector("[data-all]").textContent=S.hide.on?"•••":money(g);
+  $("grand").textContent=S.hide.on?"Survey details hidden for rows "+S.hide.from+" to "+S.hide.to+". "+S.rows.length+" emails.":"Grand total: "+money(g)+" from "+S.rows.length+" emails";
 }
 $("tb").addEventListener("change",function(e){
   var t=e.target,d=t.dataset;
@@ -326,11 +345,36 @@ $("fi").onchange=function(){
   rd.onload=function(){
     var o;try{o=JSON.parse(rd.result)}catch(e){}
     if(!o||!o.cols||!o.rows){ask("Not a valid backup","That file is not an EXPERT IQ backup.","OK",null);return}
-    ask("Restore backup?","Your current data will be replaced by the backup ("+o.rows.length+" rows).","Yes, restore",function(){S=o;S.work=S.work||[];S.bb=S.bb||{cols:[],rows:[]};S.jose=S.jose||{emails:[],log:[]};save();render();renderW();renderB();renderJ()});
+    ask("Restore backup?","Your current data will be replaced by the backup ("+o.rows.length+" rows).","Yes, restore",function(){S=o;S.work=S.work||[];S.bb=S.bb||{cols:[],rows:[]};S.jose=S.jose||{emails:[],log:[]};S.hide={on:true};S.xh=true;save();render();applyXH();renderW();renderB();renderJ()});
   };
   rd.readAsText(f);
 };
 render();
+/* red dot hides the whole Expert panel */
+function applyXH(){
+  var tb=document.querySelector('.tab[data-t="exp"]'),h=!!S.xh;
+  tb.style.display=h?"none":"";$("jx1").style.display=h?"none":"";
+  if(h){$("pExp").style.display="none";if(tb.classList.contains("on"))document.querySelector('.tab[data-t="wk"]').click()}
+}
+var rLast=0;
+$("rdot").onclick=function(){
+  if(!S.xh){S.xh=true;rLast=0;applyXH();return}
+  var n=Date.now();
+  if(n-rLast<700){rLast=0;askPw(function(){S.xh=false;applyXH();document.querySelector('.tab[data-t="exp"]').click()})}
+  else rLast=n;
+};
+/* lock with blue dot */
+function hidRow(i){return false}
+function hiddenKey(k){if(!S.hide||!S.hide.on||!k||k[0]!="x")return false;var id=k.slice(2),ix=-1;S.rows.forEach(function(r,i){if(r.id==id)ix=i});return ix>=LOCKN}
+var pwCb=null;
+function askPw(cb){pwCb=cb;$("pm_pw").value="";$("pm_e").textContent="";$("pm").classList.add("on");setTimeout(function(){$("pm_pw").focus()},50)}
+function pmTry(){if(hs($("pm_pw").value)===PH){$("pm").classList.remove("on");var f=pwCb;pwCb=null;if(f)f()}else{$("pm_e").textContent="Wrong password"}}
+$("pm_o").onclick=pmTry;$("pm_pw").onkeydown=function(e){if(e.key==="Enter")pmTry()};
+$("pm_c").onclick=function(){pwCb=null;$("pm").classList.remove("on")};
+$("hdot").onclick=function(){
+  if(S.hide.on){askPw(function(){S.hide.on=false;save();render()})}
+  else{S.hide.on=true;save();render()}
+};
 /* work tracker */
 function today(){var d=new Date(),p=function(n){return String(n).padStart(2,"0")};return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())}
 $("w_date").value=today();
@@ -470,7 +514,7 @@ function ensureIds(){var ch=false;
   if(ch)save();}
 function adjBal(k,delta){if(!k||(k[0]!="x"&&k[0]!="m"))return;var r=jFind(k);if(r)r.bal=Math.round(((Number(r.bal)||0)+delta)*100)/100}
 function earnedOf(r){var a=0;S.cols.forEach(function(c){if(r.ch&&r.ch[c.id])a+=Number(c.amt)||0});return a}
-function jItems1(){var a=S.rows.map(function(r){return{k:"x:"+r.id,t:"x",r:r,label:r.name||"(no name)"}});S.jose.emails.forEach(function(e){a.push({k:"m:"+e.id,t:"m",r:e,label:e.email||"(no email)"})});return a}
+function jItems1(){var a=[];S.rows.forEach(function(r,i){if(S.hide.on&&i>=LOCKN)return;a.push({k:"x:"+r.id,t:"x",r:r,label:r.name||"(no name)"})});S.jose.emails.forEach(function(e){a.push({k:"m:"+e.id,t:"m",r:e,label:e.email||"(no email)"})});return a}
 function jItems2(){return S.work.map(function(w){return{k:"w:"+w.id,t:"w",r:w,label:(w.title||"Untitled")+(w.res?" - "+w.res:"")}})}
 function sentOf(k){return S.jose.log.reduce(function(a,l){return l.k==k?a+(Number(l.amt)||0):a},0)}
 function cntOf(k){return S.jose.log.filter(function(l){return l.k==k}).length}
@@ -479,7 +523,7 @@ function recvOf(w){return (w.paid=="Paid"&&w.st!="Terminated")?(Number(w.usd)||0
 function logHtml(I,re){
   var h='<tr><th>NO</th><th>Date</th><th>Item</th><th>Gift card type</th><th>USD sent</th><th>Note</th><th></th></tr>',n=0;
   S.jose.log.forEach(function(l,i){
-    if(!re.test(l.k||""))return;n++;
+    if(!re.test(l.k||"")||hiddenKey(l.k))return;n++;
     var o=I.map(function(it){return '<option value="'+it.k+'"'+(it.k==l.k?" selected":"")+'>'+esc(it.label)+'</option>'}).join("");
     if(!I.some(function(it){return it.k==l.k}))o='<option value="'+esc(l.k||"")+'" selected>(deleted)</option>'+o;
     h+='<tr><td>'+n+'</td><td class="d"><input type="date" data-ll="'+i+'" data-lf="date" value="'+esc(l.date||"")+'"></td><td class="s"><select data-ll="'+i+'" data-lf="k">'+o+'</select></td><td class="g2"><input list="gct" data-ll="'+i+'" data-lf="type" value="'+esc(l.type||"")+'"></td><td class="m"><input type="number" step="any" data-ll="'+i+'" data-lf="amt" value="'+esc(l.amt)+'"></td><td class="n"><input data-ll="'+i+'" data-lf="note" value="'+esc(l.note||"")+'"></td><td><button class="x" data-jdl="'+i+'" title="Delete">×</button></td></tr>';
@@ -494,7 +538,7 @@ function renderJ(){
   h+='<th>Balance in app</th><th>Sent to Jose</th><th>Redeems</th><th></th></tr>';
   I1.forEach(function(it,i){
     h+='<tr><td>'+(i+1)+'</td><td class="e"><input data-jn="'+it.k+'" value="'+esc((it.t=="m"?it.r.email:it.r.name)||"")+'"></td>';
-    S.cols.forEach(function(c){h+='<td class="ex">'+(it.t=="x"&&it.r.ch&&it.r.ch[c.id]?money(c.amt||0):'')+'</td>'});
+    S.cols.forEach(function(c){h+='<td class="ex">'+(it.t=="x"&&hidRow(i)?'•':(it.t=="x"&&it.r.ch&&it.r.ch[c.id]?money(c.amt||0):''))+'</td>'});
     h+='<td class="m"><input type="number" step="any" data-jb="'+it.k+'" value="'+esc(it.r.bal)+'"></td><td class="v" data-js="'+it.k+'"></td><td class="v" data-jr="'+it.k+'"></td><td>'+(it.t=="m"?'<button class="x" data-jde="'+it.k+'" title="Delete email">×</button>':'')+'</td></tr>';
   });
   if(!I1.length)h+='<tr><td colspan="'+(S.cols.length+6)+'" style="text-align:center;color:#777">No rows yet.</td></tr>';
@@ -531,7 +575,7 @@ function jsum(){
   });
   var u=function(k){return document.querySelector('[data-u="'+k+'"]')};
   tx(u("usd"),money(U.usd));tx(u("ksh"),Math.round(U.ksh*100)/100);tx(u("r"),money(U.r));tx(u("s"),money(U.s));tx(u("a"),money(U.a));tx(u("n"),U.n);
-  var ty=function(re){var o={};S.jose.log.forEach(function(l){if(!re.test(l.k||""))return;var k=(l.type||"").trim()||"No type";o[k]=(o[k]||0)+(Number(l.amt)||0)});return Object.keys(o).map(function(k){return '<div>'+esc(k)+': <b>'+money(o[k])+'</b></div>'}).join("")};
+  var ty=function(re){var o={};S.jose.log.forEach(function(l){if(!re.test(l.k||"")||hiddenKey(l.k))return;var k=(l.type||"").trim()||"No type";o[k]=(o[k]||0)+(Number(l.amt)||0)});return Object.keys(o).map(function(k){return '<div>'+esc(k)+': <b>'+money(o[k])+'</b></div>'}).join("")};
   $("jsum").innerHTML='<div>Rows: <b>'+I1.length+'</b></div><div>Balance in app: <b>'+money(T.b)+'</b></div><div>Sent to Jose: <b>'+money(T.s)+'</b></div>'+ty(/^[xm]:/);
   $("jsum2").innerHTML='<div>Jobs: <b>'+I2.length+'</b></div><div>Client paid (balance): <b>'+money(U.r)+'</b></div><div>Client unpaid: <b>'+money(unpaid)+'</b></div><div>Sent to Jose: <b>'+money(U.s)+'</b></div><div>Balance after redeem: <b>'+money(U.a)+'</b></div>'+ty(/^w:/);
 }
@@ -568,6 +612,7 @@ $("jem").addEventListener("click",function(e){
   ask("Delete email?",(em.email||"This email")+(n?" and its "+n+" redeem record(s)":"")+" will be removed.","Yes, delete",function(){S.jose.emails=S.jose.emails.filter(function(x){return x.id!=em.id});S.jose.log=S.jose.log.filter(function(l){return l.k!=k});save();renderJ()});
 });
 renderJ();
+applyXH();
 /* calculator (no eval) */
 (function(){
   var cur="0",prev=null,op=null,fresh=false,g=$("cg");
