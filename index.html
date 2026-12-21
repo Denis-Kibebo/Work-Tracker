@@ -148,7 +148,7 @@ tr.t td{background:#ffd9dd;font-weight:700}
 <div class="tabs"><button class="tab on" data-t="exp">EXPERT</button><button class="tab" data-t="wk">WORK TRACKER</button><button class="tab" data-t="bb">BRO BEN SURVEYS</button><button class="tab" data-t="jo">REDEEMED TO JOSE</button><button id="rdot"></button></div>
 <div id="pExp">
 <div class="bar" id="eb">
-<input id="rn" placeholder="New study name"><input id="rr" class="sm" placeholder="Role"><input id="rb" class="sm" type="number" placeholder="Balance"><button id="addR">+ Add row</button>
+<input id="rn" placeholder="New study name"><input id="rr" class="sm" placeholder="Role"><input id="ri" class="sm" placeholder="Industry"><input id="rb" class="sm" type="number" placeholder="Balance"><button id="addR">+ Add row</button>
 <span class="sep"></span>
 <input id="ctt" placeholder="Column title"><input id="ca" class="sm" type="number" step="any" placeholder="USD amount"><button id="addC">+ Add column</button>
 <span class="sep"></span><label class="rl">Row height <input type="range" id="rh" min="24" max="90" value="28"></label>
@@ -236,15 +236,15 @@ $("cn").onclick=function(){pending=null;$("cf").classList.remove("on")};
 $("cy").onclick=function(){var f=pending;pending=null;$("cf").classList.remove("on");if(f)f()};
 
 function hexRgb(h){h=(h||"#c4001a").replace("#","");return[parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)]}
-function getColor(k){if(k=="name"||k=="bal"||k=="role")return (S.colors||{})[k]||"";var c=S.cols.filter(function(x){return x.id==k})[0];return c&&c.color||""}
-function setColor(k,v){if(k=="name"||k=="bal"||k=="role"){S.colors=S.colors||{};S.colors[k]=v}else{S.cols.forEach(function(x){if(x.id==k)x.color=v})}}
+function getColor(k){if(k=="name"||k=="bal"||k=="role"||k=="industry")return (S.colors||{})[k]||"";var c=S.cols.filter(function(x){return x.id==k})[0];return c&&c.color||""}
+function setColor(k,v){if(k=="name"||k=="bal"||k=="role"||k=="industry"){S.colors=S.colors||{};S.colors[k]=v}else{S.cols.forEach(function(x){if(x.id==k)x.color=v})}}
 function paint(k){
   var v=getColor(k),r=hexRgb(v),lum=(0.299*r[0]+0.587*r[1]+0.114*r[2])/255;
   document.querySelectorAll('[data-col="'+k+'"]').forEach(function(el){
     if(el.tagName=="TH"){el.style.background=v||"";el.style.color=v?(lum>0.6?"#000":"#fff"):""}
     else el.style.background=v?"rgba("+r[0]+","+r[1]+","+r[2]+",.28)":""});
 }
-function W(k){var d={name:150,role:170,bal:120};return (S.w&&S.w[k])||d[k]||66}
+function W(k){var d={name:150,role:170,industry:150,bal:120};return (S.w&&S.w[k])||d[k]||66}
 function renderLocked(){
   $("eb").style.display="none";$("eh").style.display="none";$("grand").textContent="";
   var h='<tr><th style="width:44px">NO</th><th>STUDY NAME</th><th>Surveys</th></tr>';
@@ -255,25 +255,25 @@ function render(){
   if(S.hide.on){renderLocked();return}
   $("eb").style.display="";$("eh").style.display="";$("tb").style.tableLayout="";$("hdot").className="open";
   document.documentElement.style.setProperty("--rh",(S.rh||28)+"px");$("rh").value=S.rh||28;
-  var keys=["name","role"].concat(S.cols.map(function(c){return c.id})).concat(["bal"]);
+  var keys=["name","role","industry"].concat(S.cols.map(function(c){return c.id})).concat(["bal"]);
   var tot=32+keys.reduce(function(a,k){return a+W(k)},0)+26;
   var h='<colgroup><col style="width:32px">';
   keys.forEach(function(k){h+='<col data-w="'+k+'" style="width:'+W(k)+'px">'});
   h+='<col style="width:26px"></colgroup><tr><th>NO</th>';
   function wbt(k){return '<button class="wb" data-wm="'+k+'" title="Narrower">−</button><button class="wb" data-wp="'+k+'" title="Wider">+</button>'}
   function sw(k){return wbt(k)+'<input type="color" class="cp" data-cp="'+k+'" value="'+(getColor(k)||"#c4001a")+'" title="Column colour"><span class="rz" data-rz="'+k+'" title="Drag to resize"></span>'}
-  h+='<th data-col="name">STUDY NAME<div class="tb2">'+sw("name")+'</div></th><th data-col="role"><input class="nm" data-rt="1" value="'+esc(S.roleTitle||"Role")+'"><div class="tb2">'+sw("role")+'</div></th>';
+  h+='<th data-col="name">STUDY NAME<div class="tb2">'+sw("name")+'</div></th><th data-col="role"><input class="nm" data-rt="1" value="'+esc(S.roleTitle||"Role")+'"><div class="tb2">'+sw("role")+'</div></th><th data-col="industry"><input class="nm" data-it="1" value="'+esc(S.indTitle||"Industry")+'"><div class="tb2">'+sw("industry")+'</div></th>';
   S.cols.forEach(function(c,j){h+='<th class="c" data-col="'+c.id+'"><input class="nm" data-ct="'+j+'" value="'+esc(c.title)+'"><div class="tb2">'+wbt(c.id)+'<input type="color" class="cp" data-cp="'+c.id+'" value="'+(c.color||"#c4001a")+'" title="Column colour"><button class="x" data-dc="'+j+'" title="Delete column">×</button></div><span class="rz" data-rz="'+c.id+'" title="Drag to resize"></span></th>'});
   h+='<th class="bh" data-col="bal"><input class="nm" data-bt="1" value="'+esc(S.balTitle)+'"><div class="tb2">'+sw("bal")+'</div></th><th></th></tr>';
-  h+='<tr class="am"><td colspan="3">USD per email</td>';
+  h+='<tr class="am"><td colspan="4">USD per email</td>';
   S.cols.forEach(function(c,j){h+='<td class="c" data-col="'+c.id+'"><input type="number" step="any" data-am="'+j+'" value="'+esc(c.amt)+'"></td>'});
   h+='<td></td><td></td></tr>';
   S.rows.forEach(function(r,i){
-    h+='<tr><td><span class="no '+r.flag+'" data-fl="'+i+'">'+(i+1)+'</span></td><td data-col="name"><input class="nm" data-nm="'+i+'" value="'+esc(r.name)+'"></td><td data-col="role"><input class="nm" data-rl="'+i+'" value="'+esc(r.role||"")+'"></td>';
+    h+='<tr><td><span class="no '+r.flag+'" data-fl="'+i+'">'+(i+1)+'</span></td><td data-col="name"><input class="nm" data-nm="'+i+'" value="'+esc(r.name)+'"></td><td data-col="role"><input class="nm" data-rl="'+i+'" value="'+esc(r.role||"")+'"></td><td data-col="industry"><input class="nm" data-il="'+i+'" value="'+esc(r.ind||"")+'"></td>';
     S.cols.forEach(function(c){h+=hidRow(i)?'<td class="c" data-col="'+c.id+'" style="color:#bbb">•</td>':'<td class="c" data-col="'+c.id+'"><input type="checkbox" data-r="'+i+'" data-c="'+c.id+'"'+(r.ch[c.id]?" checked":"")+'><span class="av">'+money(c.amt||0)+'</span></td>'});
     h+='<td class="c" data-col="bal"><input class="bal" type="number" data-bl="'+i+'" value="'+esc(r.bal)+'"></td><td><button class="x" data-dr="'+i+'" title="Delete row">×</button></td></tr>';
   });
-  h+='<tr class="t"><td colspan="3">TOTAL USD</td>';
+  h+='<tr class="t"><td colspan="4">TOTAL USD</td>';
   S.cols.forEach(function(c){h+='<td class="c"><div class="tv" data-usd="'+c.id+'"></div></td>'});
   h+='<td class="c"><div class="tv" data-all="1"></div><div class="tc" data-bsum="1"></div></td><td></td></tr>';
   $("tb").innerHTML=h;$("tb").style.width=tot+"px";
@@ -299,6 +299,8 @@ $("tb").addEventListener("change",function(e){
   else if(d.bt)S.balTitle=t.value;
   else if(d.rl!=null)S.rows[d.rl].role=t.value;
   else if(d.rt)S.roleTitle=t.value;
+  else if(d.il!=null)S.rows[d.il].ind=t.value;
+  else if(d.it)S.indTitle=t.value;
   else if(d.am!=null){var q=parseFloat(t.value);S.cols[d.am].amt=isNaN(q)?0:q}
   else if(d.ct!=null){var c=S.cols[d.ct];c.title=t.value;var m=t.value.replace(/[^0-9.]/g,"");if(m!==""&&!isNaN(m))c.amt=parseFloat(m)}
   save();if(d.ct!=null||d.am!=null)render();else totals();
@@ -320,8 +322,8 @@ function endDrag(){if(!drag)return;drag.el.classList.remove("on");drag=null;save
 $("tb").addEventListener("pointerup",endDrag);$("tb").addEventListener("pointercancel",endDrag);
 $("addR").onclick=function(){
   var n=$("rn"),b=$("rb"),ch={};S.cols.forEach(function(c){ch[c.id]=false});
-  S.rows.push({name:n.value.trim()||"New study",role:$("rr").value.trim(),bal:b.value===""?0:Number(b.value),flag:"",ch:ch});
-  n.value="";b.value="";$("rr").value="";save();render();
+  S.rows.push({name:n.value.trim()||"New study",role:$("rr").value.trim(),ind:$("ri").value.trim(),bal:b.value===""?0:Number(b.value),flag:"",ch:ch});
+  n.value="";b.value="";$("rr").value="";$("ri").value="";save();render();
 };
 $("addC").onclick=function(){
   var t=$("ctt"),a=$("ca"),amt=parseFloat(a.value);if(isNaN(amt))amt=0;
