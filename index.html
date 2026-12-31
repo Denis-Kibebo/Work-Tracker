@@ -82,7 +82,7 @@ tr.t td{background:var(--pale);font-weight:700}
 .box .row{display:flex;gap:8px;justify-content:center;margin-top:8px}
 .err{color:#c00;min-height:18px;font-size:13px}
 #app,#calc{display:none}
-.tabs{display:flex;gap:6px;margin-bottom:12px;border-bottom:3px solid var(--red)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;border-bottom:3px solid var(--red)}
 .tab{background:var(--bg);color:var(--red);border:1px solid var(--red);border-bottom:0;border-radius:8px 8px 0 0;font-weight:700;padding:8px 16px}
 .tab.on{background:var(--red);color:var(--on);border-color:var(--acc)}
 .wf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-bottom:10px;max-width:980px}
@@ -179,6 +179,13 @@ table.cards tr.t td,table.cards tr.am td{position:static}
 #gtb td.g2 input{min-width:110px}
 body.viewonly #app main input:not(.rook),body.viewonly #app main select:not(.rook),body.viewonly #app main button:not(.tab):not(.rook):not(#hdot):not(#rdot){pointer-events:none;opacity:.65}
 @media print{#qa,#qam{display:none!important}}
+.tab{padding:7px 11px;font-size:13px}
+#gs{width:170px;padding:7px;border:0;border-radius:6px;font:inherit;color:#222}
+.gsr{position:fixed;top:64px;right:10px;z-index:9;background:var(--bg);color:var(--fg);border:2px solid var(--red);border-radius:10px;max-height:60vh;overflow:auto;width:min(420px,92vw);display:none}
+.gsr button{display:block;width:100%;text-align:left;background:none;color:var(--fg);border:0;border-bottom:1px solid var(--line);border-radius:0}
+.gsr button:hover{background:var(--soft)}
+.rhead{display:flex;align-items:center;gap:10px;margin:6px 0}.rhead img{height:48px;width:48px;border-radius:50%;object-fit:cover}
+#rpt h3{color:var(--red);margin:14px 0 4px}
 </style>
 </head>
 <body>
@@ -189,12 +196,13 @@ body.viewonly #app main input:not(.rook),body.viewonly #app main select:not(.roo
 
 <div id="calc"><div class="ch"><span>Calculator</span><button id="cm2" title="Minimize">–</button></div><div id="cb"><div id="cx"></div><div id="cd">0</div><div id="cg"></div></div></div>
 <div class="ov" id="imgm"><div class="box" style="max-width:520px"><img id="imgv" alt="" style="max-width:100%;max-height:60vh"><div class="row"><button class="ghost" id="im_rep">Replace</button><button class="ghost" id="im_rm">Remove</button><button id="im_x">Close</button></div></div></div><input type="file" id="im_f" accept="image/*" style="display:none">
+<div class="ov" id="rcm"><div class="box"><h2>Repeat job</h2><div id="rc_t"></div><select id="rc_f" style="padding:8px;margin:8px 0;border:1px solid var(--line);border-radius:6px"><option value="weekly">Every week</option><option value="monthly">Every month</option></select><div class="row"><button class="ghost" id="rc_c">Cancel</button><button id="rc_o">Save</button></div></div></div>
 <div class="ov" id="pm"><div class="box"><h2>Password</h2><input id="pm_pw" type="password" inputmode="numeric" autocomplete="off" placeholder="Password"><div class="err" id="pm_e"></div><div class="row"><button class="ghost" id="pm_c">Cancel</button><button id="pm_o">OK</button></div></div></div>
-<div id="toast"></div>
+<div id="toast"></div><div class="gsr" id="gsr"></div>
 <div id="app">
 <button id="qa" aria-label="Quick add">+</button>
 <div id="qam"><button data-qa="wk,w_title">Add job</button><button data-qa="gc,g_code">Add gift card</button><button data-qa="jo,k_amt">Add redeem</button><button data-qa="bb,b_nm">Add survey row</button></div>
-<header><button id="thm" aria-label="Theme"><img id="thimg" src="icon.svg" alt=""></button><h1>EXPERT IQ <small class="ver">v2.0</small></h1>
+<header><button id="thm" aria-label="Theme"><img id="thimg" src="icon.svg" alt=""></button><h1>EXPERT IQ <small class="ver">v3.0</small></h1><input id="gs" placeholder="Search everything (/)" autocomplete="off">
 <button id="bk">Back up (save)</button><button id="sh">Share</button><button id="vo">View only</button><button id="rs">Restore</button><button id="lo">Lock</button>
 <input type="file" id="fi" accept=".json,application/json" style="display:none"></header>
 <div id="thp"><div class="r"><b>Theme</b></div>
@@ -203,9 +211,10 @@ body.viewonly #app main input:not(.rook),body.viewonly #app main select:not(.roo
 <div class="r"><button id="th_pick">Choose photo</button><button class="ghost" id="th_rm">Remove</button><input type="file" id="th_f" accept="image/*" style="display:none"></div>
 <div class="r"><label><input type="checkbox" id="th_bg"> Use photo as background</label></div>
 <div class="r"><label><input type="checkbox" id="th_dk"> Dark mode</label></div>
+<div class="r"><label>Language <select id="th_lg"><option value="en">English</option><option value="sw">Kiswahili</option></select></label></div>
 <div class="r"><button class="ghost" id="th_x">Close</button></div></div>
 <main>
-<div class="tabs"><button class="tab on" data-t="dash">DASHBOARD</button><button class="tab" data-t="exp">EXPERT</button><button class="tab" data-t="wk">WORK TRACKER</button><button class="tab" data-t="bb">BRO BEN SURVEYS</button><button class="tab" data-t="gc">GIFT CARDS</button><button class="tab" data-t="jo">REDEEMED TO JOSE</button><button id="rdot"></button></div>
+<div class="tabs"><button class="tab on" data-t="dash">DASHBOARD</button><button class="tab" data-t="exp">EXPERT</button><button class="tab" data-t="wk">WORK TRACKER</button><button class="tab" data-t="bb">BRO BEN SURVEYS</button><button class="tab" data-t="gc">GIFT CARDS</button><button class="tab" data-t="cl">CLIENTS</button><button class="tab" data-t="ex">EXPENSES</button><button class="tab" data-t="rp">REPORTS</button><button class="tab" data-t="jo">REDEEMED TO JOSE</button><button id="rdot"></button></div>
 <div id="pDash"><div class="bbt">Dashboard</div><div class="wsum" id="dsum"></div>
 <div class="jh">Today</div><div class="wsum" id="dtoday"></div><div class="wrap" id="dalert"></div>
 <div class="jh">Monthly goal</div><div id="dgoal"></div>
@@ -236,6 +245,7 @@ body.viewonly #app main input:not(.rook),body.viewonly #app main select:not(.roo
 <div class="wsum" id="wsum"></div>
 <div class="wrap"><table id="wtb"></table></div>
 <div class="jh">By worker</div><div class="wrap"><table id="wsm" class="jt"></table></div>
+<div class="jh">Recurring jobs <span class="jn">repeat by themselves. Press the repeat button on a job to make one.</span></div><div class="wrap"><table id="rct" class="jt"></table></div>
 <div class="jh">Workers and payouts (M-Pesa) <span class="jn">add a phone number to get WhatsApp reminders and payout messages</span></div><div class="wrap"><table id="wpo" class="jt"></table></div>
 <div class="hint">Everything here is saved with the backup. Deleting asks you to confirm first. Totals follow your search and filters.</div>
 </div>
@@ -249,6 +259,17 @@ body.viewonly #app main input:not(.rook),body.viewonly #app main select:not(.roo
 <div class="wrap"><table id="btb"></table></div>
 <div class="hint">Tick a box to add that column's amount to the row. Set each column's amount in the "USD per email" row. Type the amount paid for the work in the Paid KSH box. Deleting asks you to confirm first. Saved with Back up.</div>
 </div>
+<div id="pCl" style="display:none"><div class="bbt">Clients</div>
+<div class="wk2"><input id="c_q" placeholder="Search"><button class="ghost" id="c_csv">Export CSV</button><button class="ghost" id="c_pr">Print</button></div>
+<div class="wsum" id="csum"></div><div class="wrap"><table id="ctb" class="jt"></table></div>
+<div class="hint">Clients come from the Researcher name on each job. Add a phone number for WhatsApp reminders.</div></div>
+<div id="pEx" style="display:none"><div class="bbt">Expenses</div>
+<div class="wf"><input id="x_date" type="date"><input id="x_cat" list="xct" placeholder="Category"><datalist id="xct"><option>Airtime</option><option>Internet</option><option>M-Pesa fees</option><option>Software</option><option>Transport</option><option>Salaries</option><option>Other</option></datalist><input id="x_desc" placeholder="Description"><input id="x_amt" type="number" step="any" placeholder="Amount KSH"><button id="x_add">+ Add expense</button></div>
+<div class="wk2"><input id="x_q" placeholder="Search"><button class="ghost" id="x_csv">Export CSV</button><button class="ghost" id="x_pr">Print</button></div>
+<div class="wsum" id="xsum"></div><div class="wrap"><table id="xtb" class="jt"></table></div></div>
+<div id="pRp" style="display:none"><div class="bbt">Monthly report</div>
+<div class="wk2"><label class="rl">Month <input type="month" id="r_m"></label><button class="ghost" id="r_csv">Export CSV</button><button class="ghost" id="r_pr">Print</button></div>
+<div id="rpt"></div></div>
 <div id="pGc" style="display:none"><div class="bbt">Gift cards</div>
 <div class="wf"><input id="g_type" list="gct" placeholder="Gift card type"><input id="g_code" placeholder="Code (kept hidden)"><input id="g_val" type="number" step="any" placeholder="Value USD"><input id="g_src" placeholder="Source"><input id="g_date" type="date"><select id="g_st"><option>Unused</option><option>Redeemed to Jose</option><option>Used</option></select><input id="g_note" placeholder="Note"><button id="g_add">+ Add gift card</button></div>
 <div class="wk2"><input id="g_q" class="rook" placeholder="Search"><button class="ghost rook" id="g_csv">Export CSV</button><button class="ghost rook" id="g_pr">Print</button></div>
@@ -297,7 +318,7 @@ function seed(){
 }
 var S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.cols||!S.rows)S=seed();
-S.work=S.work||[];S.ledger=S.ledger||[];S.gc=S.gc||[];S.workers=S.workers||{};
+S.work=S.work||[];S.ledger=S.ledger||[];S.gc=S.gc||[];S.workers=S.workers||{};S.clients=S.clients||{};S.recur=S.recur||[];S.exp=S.exp||[];
 var LOCKN=6;var selW={};var gcShow={},viewOnly=false,imgId=null;
 if(!S.hide)S.hide={};S.hide.on=true;S.xh=true;
 S.bb=S.bb||{cols:[],rows:[]};
@@ -307,12 +328,12 @@ function esc(s){return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").re
 function money(n){n=Math.round(n*100)/100;return (n<0?"-$":"$")+Math.abs(n).toLocaleString()}
 
 var pending=null;
-function ask(title,msg,yes,fn){$("ct").textContent=title;$("cm").textContent=msg;$("cy").textContent=yes||"Yes, delete";pending=fn;$("cf").classList.add("on")}
+var askYes="";function ask(title,msg,yes,fn){askYes=yes||"Yes, delete";$("ct").textContent=title;$("cm").textContent=msg;$("cy").textContent=yes||"Yes, delete";pending=fn;$("cf").classList.add("on")}
 $("cn").onclick=function(){pending=null;$("cf").classList.remove("on")};
-$("cy").onclick=function(){var f=pending,del=/delete/i.test($("cy").textContent);pending=null;$("cf").classList.remove("on");if(del)snap=JSON.stringify(S);if(f)f();if(del)toast("Deleted","Undo",undo)};
+$("cy").onclick=function(){var f=pending,del=/delete/i.test(askYes);pending=null;$("cf").classList.remove("on");if(del)snap=JSON.stringify(S);if(f)f();if(del)toast("Deleted","Undo",undo)};
 var snap=null;
 function toast(m,a,fn){var t=$("toast");t.innerHTML="";var sp=document.createElement("span");sp.textContent=m;t.appendChild(sp);if(a){var b=document.createElement("button");b.textContent=a;b.onclick=function(){t.style.display="none";fn()};t.appendChild(b)}t.style.display="flex";clearTimeout(toast.t);toast.t=setTimeout(function(){t.style.display="none"},a?7000:1600)}
-function undo(){if(!snap)return;var h=S.hide,x=S.xh;S=JSON.parse(snap);S.hide=h;S.xh=x;S.work=S.work||[];S.gc=S.gc||[];S.workers=S.workers||{};S.bb=S.bb||{cols:[],rows:[]};S.jose=S.jose||{emails:[],log:[]};save();applyTheme();render();renderW();renderB();renderJ();renderD();toast("Restored")}
+function undo(){if(!snap)return;var h=S.hide,x=S.xh;S=JSON.parse(snap);S.hide=h;S.xh=x;S.work=S.work||[];S.gc=S.gc||[];S.workers=S.workers||{};S.clients=S.clients||{};S.recur=S.recur||[];S.exp=S.exp||[];S.bb=S.bb||{cols:[],rows:[]};S.jose=S.jose||{emails:[],log:[]};save();applyTheme();render();renderW();renderB();renderJ();renderD();toast("Restored")}
 
 function hexRgb(h){h=(h||"#c4001a").replace("#","");return[parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)]}
 function getColor(k){if(k=="name"||k=="bal"||k=="role"||k=="industry")return (S.colors||{})[k]||"";var c=S.cols.filter(function(x){return x.id==k})[0];return c&&c.color||""}
@@ -421,7 +442,7 @@ $("fi").onchange=function(){
   rd.onload=function(){
     var o;try{o=JSON.parse(rd.result)}catch(e){}
     if(!o||!o.cols||!o.rows){ask("Not a valid backup","That file is not an EXPERT IQ backup.","OK",null);return}
-    ask("Restore backup?","Your current data will be replaced by the backup ("+o.rows.length+" rows).","Yes, restore",function(){S=o;S.work=S.work||[];S.bb=S.bb||{cols:[],rows:[]};S.jose=S.jose||{emails:[],log:[]};S.ledger=S.ledger||[];S.gc=S.gc||[];S.workers=S.workers||{};S.hide={on:true};S.xh=true;save();applyTheme();render();applyXH();renderW();renderB();renderJ()});
+    ask("Restore backup?","Your current data will be replaced by the backup ("+o.rows.length+" rows).","Yes, restore",function(){S=o;S.work=S.work||[];S.bb=S.bb||{cols:[],rows:[]};S.jose=S.jose||{emails:[],log:[]};S.ledger=S.ledger||[];S.gc=S.gc||[];S.workers=S.workers||{};S.clients=S.clients||{};S.recur=S.recur||[];S.exp=S.exp||[];S.hide={on:true};S.xh=true;save();applyTheme();render();applyXH();renderW();renderB();renderJ()});
   };
   rd.readAsText(f);
 };
@@ -523,10 +544,10 @@ function renderW(){
     +'<td><select data-w="'+w.id+'" data-f="st" data-st="'+w.st+'">'+opts(STS,w.st)+'</select></td>'
     +'<td style="text-align:right;font-weight:700">'+money(recvOf(w)-sentOf("w:"+w.id))+'</td>'
     +(function(){var p=profitOf(w);return '<td style="text-align:right;font-weight:700;color:'+(p!=null&&p<0?"#c00":"inherit")+'" title="'+(w.rate?"Rate used: "+w.rate:"")+'">'+(p==null?"-":money(p))+'</td>'})()
-    +'<td><button class="x" data-at="'+w.id+'" title="Proof / screenshot">'+(w.img?"🖼":"📎")+'</button><button class="x" data-wc="'+w.id+'" title="Duplicate">⧉</button><button class="x" data-wd="'+w.id+'" title="Delete">×</button></td></tr>';
+    +'<td><button class="x" data-rc="'+w.id+'" title="Repeat this job">🔁</button><button class="x" data-at="'+w.id+'" title="Proof / screenshot">'+(w.img?"🖼":"📎")+'</button><button class="x" data-wc="'+w.id+'" title="Duplicate">⧉</button><button class="x" data-wd="'+w.id+'" title="Delete">×</button></td></tr>';
   });
   if(!L.length)h+='<tr><td colspan="17" style="text-align:center;color:#777">No work yet. Add one above.</td></tr>';
-  $("wtb").innerHTML=h;wsum();bulkUI();suggest();renderPO();
+  $("wtb").innerHTML=h;wsum();bulkUI();suggest();renderPO();renderRC();
 }
 function wsm(){
   var L=wlist(),g={},r=Number(S.rate)||0;
@@ -578,8 +599,8 @@ $("wtb").addEventListener("click",function(e){
 ["w_q","w_fs","w_fp","w_d1","w_d2"].forEach(function(i){$(i).addEventListener("input",renderW)});
 document.querySelectorAll(".tab").forEach(function(b){b.onclick=function(){
   document.querySelectorAll(".tab").forEach(function(x){x.classList.toggle("on",x==b)});
-  $("pDash").style.display=b.dataset.t=="dash"?"block":"none";$("pGc").style.display=b.dataset.t=="gc"?"block":"none";gcShow={};$("pExp").style.display=b.dataset.t=="exp"?"block":"none";$("pWk").style.display=b.dataset.t=="wk"?"block":"none";$("pBb").style.display=b.dataset.t=="bb"?"block":"none";$("pJo").style.display=b.dataset.t=="jo"?"block":"none";
-  if(b.dataset.t=="dash")renderD();else if(b.dataset.t=="gc")renderG();else if(b.dataset.t=="jo")renderJ();else if(b.dataset.t=="exp")render();else if(b.dataset.t=="wk")renderW();else renderB();
+  $("pDash").style.display=b.dataset.t=="dash"?"block":"none";$("pCl").style.display=b.dataset.t=="cl"?"block":"none";$("pEx").style.display=b.dataset.t=="ex"?"block":"none";$("pRp").style.display=b.dataset.t=="rp"?"block":"none";$("pGc").style.display=b.dataset.t=="gc"?"block":"none";gcShow={};$("pExp").style.display=b.dataset.t=="exp"?"block":"none";$("pWk").style.display=b.dataset.t=="wk"?"block":"none";$("pBb").style.display=b.dataset.t=="bb"?"block":"none";$("pJo").style.display=b.dataset.t=="jo"?"block":"none";
+  if(b.dataset.t=="dash")renderD();else if(b.dataset.t=="gc")renderG();else if(b.dataset.t=="jo")renderJ();else if(b.dataset.t=="exp")render();else if(b.dataset.t=="wk"){runRecur();renderW()}else if(b.dataset.t=="cl")renderCl();else if(b.dataset.t=="ex")renderX();else if(b.dataset.t=="rp")renderR();else renderB();
 }});
 renderW();
 /* bro ben surveys */
@@ -763,6 +784,126 @@ $("jem").addEventListener("click",function(e){
 });
 renderJ();
 applyXH();
+/* v3 features */
+var CATS=["Airtime","Internet","M-Pesa fees","Software","Transport","Salaries","Other"];
+function nextDate(d,ev){var t=new Date(d+"T00:00:00");if(ev=="weekly")t.setDate(t.getDate()+7);else t.setMonth(t.getMonth()+1);return ymd(t)}
+function runRecur(){var n=0,t0=today();S.recur.forEach(function(r){if(!r.on)return;var g=0;while(r.next&&r.next<=t0&&g++<12){S.work.unshift({id:"w"+Date.now()+Math.floor(Math.random()*1e6)+n,date:r.next,title:r.title,res:r.res,wem:r.wem,by:r.by,usd:r.usd,ksh:r.ksh,paid:"Unpaid",wp:false,st:"Pending",due:r.next,note:r.note,rate:Number(S.rate)||0});n++;r.next=nextDate(r.next,r.every)}});if(n){save();toast(n+" recurring job(s) added")}return n}
+function renderRC(){
+  var h='<tr><th>Work title</th><th>Researcher</th><th>Done by</th><th>USD</th><th>KSH</th><th>Every</th><th>Next date</th><th>Active</th><th></th></tr>';
+  S.recur.forEach(function(r,i){h+='<tr><td>'+esc(r.title||"")+'</td><td>'+esc(r.res||"")+'</td><td>'+esc(r.by||"")+'</td><td class="v">'+money(r.usd||0)+'</td><td class="v">'+(Number(r.ksh)||0).toLocaleString()+'</td><td><select data-rc2="'+i+'" data-f="every"><option value="weekly"'+(r.every=="weekly"?" selected":"")+'>Every week</option><option value="monthly"'+(r.every=="monthly"?" selected":"")+'>Every month</option></select></td><td class="d"><input type="date" data-rc2="'+i+'" data-f="next" value="'+esc(r.next||"")+'"></td><td class="c"><input type="checkbox" data-rc2="'+i+'" data-f="on"'+(r.on?" checked":"")+'></td><td><button class="x" data-rcd="'+i+'" title="Delete">×</button></td></tr>'});
+  if(!S.recur.length)h+='<tr><td colspan="9" style="text-align:center;color:#777">No recurring jobs.</td></tr>';
+  $("rct").innerHTML=h;
+}
+$("rct").addEventListener("change",function(e){var t=e.target,i=t.dataset.rc2;if(i==null)return;var f=t.dataset.f;S.recur[i][f]=f=="on"?t.checked:t.value;save();if(f=="on")renderRC()});
+$("rct").addEventListener("click",function(e){var i=e.target.dataset.rcd;if(i==null)return;var r=S.recur[i];ask("Delete recurring job?",(r.title||"This job")+" will stop repeating.","Yes, delete",function(){S.recur.splice(i,1);save();renderRC()})});
+var rcId=null;
+$("wtb").addEventListener("click",function(e){var id=e.target.dataset.rc;if(!id)return;rcId=id;var w=S.work.filter(function(x){return x.id==id})[0];$("rc_t").textContent=(w&&w.title)||"This job";$("rcm").classList.add("on")});
+$("rc_c").onclick=function(){$("rcm").classList.remove("on")};
+$("rc_o").onclick=function(){var w=S.work.filter(function(x){return x.id==rcId})[0];$("rcm").classList.remove("on");if(!w)return;var ev=$("rc_f").value;S.recur.push({id:"r"+Date.now(),title:w.title,res:w.res,wem:w.wem,by:w.by,usd:w.usd,ksh:w.ksh,note:w.note,every:ev,next:nextDate(w.date||today(),ev),on:true});save();renderRC();toast("Recurring job saved")};
+/* clients */
+function renderCl(){
+  S.clients=S.clients||{};var q=$("c_q").value.trim().toLowerCase(),g={};
+  S.work.forEach(function(w){var k=w.res||"(no name)",o=g[k]||(g[k]={n:0,u:0,p:0,ow:0,last:"",em:""});var a=Number(w.usd)||0;o.n++;if(w.st!="Terminated"){o.u+=a;if(w.paid=="Paid")o.p+=a;else o.ow+=a}if((w.date||"")>o.last)o.last=w.date||"";if(w.wem&&!o.em)o.em=w.wem});
+  var names=Object.keys(g).filter(function(k){return !q||(k+" "+g[k].em).toLowerCase().indexOf(q)>=0}).sort(function(a,b){return g[b].ow-g[a].ow||a.localeCompare(b)});
+  var h='<tr><th>Client</th><th>Email</th><th>Phone</th><th>Jobs</th><th>Total USD</th><th>Paid</th><th>Owes</th><th>Last job</th><th>Note</th><th></th></tr>',tu=0,to=0;
+  names.forEach(function(k){var o=g[k],c=S.clients[k]||{};tu+=o.u;to+=o.ow;
+    var wa=o.ow>0?waLink2(c.phone,"Hello "+k+", a friendly reminder that "+money(o.ow)+" is still pending. Thank you."):"",
+    em=(o.ow>0&&o.em)?'<a class="lnk" href="'+esc("mailto:"+o.em+"?subject="+encodeURIComponent("Payment reminder")+"&body="+encodeURIComponent("Hello "+k+",\n\nA friendly reminder that "+money(o.ow)+" is still pending.\n\nThank you."))+'">Email</a>':"";
+    h+='<tr><td>'+esc(k)+'</td><td>'+esc(o.em)+'</td><td class="e"><input data-cph="'+esc(k)+'" value="'+esc(c.phone||"")+'" placeholder="07xx xxx xxx"></td><td class="c">'+o.n+'</td><td class="v">'+money(o.u)+'</td><td class="v">'+money(o.p)+'</td><td class="v" style="color:'+(o.ow>0?"#c00":"inherit")+'">'+money(o.ow)+'</td><td>'+esc(o.last)+'</td><td class="n"><input data-cnt="'+esc(k)+'" value="'+esc(c.note||"")+'"></td><td><button class="ghost" data-cs="'+esc(k)+'">Statement</button> '+wa+' '+em+'</td></tr>'});
+  if(!names.length)h+='<tr><td colspan="10" style="text-align:center;color:#777">No clients yet. Add jobs with a Researcher name.</td></tr>';
+  $("ctb").innerHTML=h;
+  $("csum").innerHTML='<div>Clients: <b>'+names.length+'</b></div><div>Total billed: <b>'+money(tu)+'</b></div><div>Owed by clients: <b>'+money(to)+'</b></div>';
+}
+function waLink2(phone,t){var p=String(phone||"").replace(/\D/g,"");if(!p)return "";if(p[0]=="0")p="254"+p.slice(1);else if(p.length==9)p="254"+p;return '<a class="lnk" target="_blank" rel="noopener" href="https://wa.me/'+p+'?text='+encodeURIComponent(t)+'">WhatsApp</a>'}
+$("ctb").addEventListener("change",function(e){var d=e.target.dataset;S.clients=S.clients||{};if(d.cph!=null){(S.clients[d.cph]=S.clients[d.cph]||{}).phone=e.target.value.trim();save();renderCl()}else if(d.cnt!=null){(S.clients[d.cnt]=S.clients[d.cnt]||{}).note=e.target.value;save()}});
+$("ctb").addEventListener("click",function(e){var k=e.target.dataset.cs;if(k==null)return;
+  var L=S.work.filter(function(w){return (w.res||"(no name)")==k}),tot=0,due=0,rows=L.map(function(w){var a=Number(w.usd)||0;if(w.st!="Terminated"){tot+=a;if(w.paid!="Paid")due+=a}return '<tr><td>'+esc(w.date||"")+'</td><td>'+esc(w.title||"")+'</td><td>'+esc(w.st)+'</td><td align="right">'+money(a)+'</td><td>'+esc(w.paid)+'</td></tr>'}).join("");
+  var win=window.open("","_blank");if(!win){toast("Allow pop-ups to print the statement");return}
+  win.document.write('<html><head><title>Client statement</title></head><body style="font-family:Arial;padding:20px">'+(S.theme&&S.theme.img?'<img src="'+S.theme.img+'" style="height:60px;border-radius:50%;vertical-align:middle"> ':'')+'<h2 style="display:inline">EXPERT IQ - Client statement</h2><p><b>'+esc(k)+'</b><br>'+today()+'</p><table border="1" cellpadding="6" style="border-collapse:collapse;width:100%"><tr><th>Date</th><th>Work</th><th>Status</th><th>USD</th><th>Payment</th></tr>'+rows+'</table><p><b>Total: '+money(tot)+' &nbsp; Amount due: '+money(due)+'</b></p></body></html>');
+  win.document.close();win.focus();setTimeout(function(){win.print()},300)});
+$("c_q").addEventListener("input",renderCl);$("c_pr").onclick=function(){window.print()};
+$("c_csv").onclick=function(){var r=[["Client","Email","Phone","Jobs","Total USD","Paid","Owes","Last job","Note"]];[].forEach.call($("ctb").querySelectorAll("tr"),function(tr,i){if(!i||tr.children.length<9)return;var c=tr.children;r.push([c[0].textContent,c[1].textContent,c[2].querySelector("input").value,c[3].textContent,c[4].textContent,c[5].textContent,c[6].textContent,c[7].textContent,c[8].querySelector("input").value])});csv(r,"clients")};
+/* expenses */
+function renderX(){
+  var q=$("x_q").value.trim().toLowerCase(),L=S.exp.filter(function(x){return !q||[x.cat,x.desc].join(" ").toLowerCase().indexOf(q)>=0}),mo=today().slice(0,7),tot=0,mt=0,cat={};
+  var h='<tr><th>NO</th><th>Date</th><th>Category</th><th>Description</th><th>Amount KSH</th><th></th></tr>';
+  L.forEach(function(x,i){var a=Number(x.amt)||0;tot+=a;if((x.date||"").slice(0,7)==mo)mt+=a;cat[x.cat||"Other"]=(cat[x.cat||"Other"]||0)+a;
+    h+='<tr><td>'+(i+1)+'</td><td class="d"><input type="date" data-x="'+x.id+'" data-f="date" value="'+esc(x.date||"")+'"></td><td class="g2"><input list="xct" data-x="'+x.id+'" data-f="cat" value="'+esc(x.cat||"")+'"></td><td class="n"><input data-x="'+x.id+'" data-f="desc" value="'+esc(x.desc||"")+'"></td><td class="m"><input type="number" step="any" data-x="'+x.id+'" data-f="amt" value="'+esc(x.amt)+'"></td><td><button class="x" data-xd="'+x.id+'" title="Delete">×</button></td></tr>'});
+  if(!L.length)h+='<tr><td colspan="6" style="text-align:center;color:#777">No expenses yet.</td></tr>';
+  $("xtb").innerHTML=h;var r=Number(S.rate)||0;
+  $("xsum").innerHTML='<div>Total: <b>KSH '+tot.toLocaleString()+'</b></div><div>This month: <b>KSH '+mt.toLocaleString()+'</b></div>'+(r?'<div>Total in USD: <b>'+money(tot/r)+'</b></div>':'')+Object.keys(cat).map(function(k){return '<div>'+esc(k)+': <b>'+cat[k].toLocaleString()+'</b></div>'}).join("");
+}
+$("x_date").value=today();
+$("x_add").onclick=function(){S.exp.unshift({id:"x"+Date.now()+Math.floor(Math.random()*1000),date:$("x_date").value||today(),cat:$("x_cat").value.trim(),desc:$("x_desc").value.trim(),amt:$("x_amt").value===""?0:Number($("x_amt").value)});["x_cat","x_desc","x_amt"].forEach(function(i){$(i).value=""});save();renderX()};
+$("xtb").addEventListener("change",function(e){var t=e.target,id=t.dataset.x;if(!id)return;var x=S.exp.filter(function(y){return y.id==id})[0];if(!x)return;x[t.dataset.f]=t.dataset.f=="amt"?(t.value===""?0:Number(t.value)):t.value;save();renderX()});
+$("xtb").addEventListener("click",function(e){var id=e.target.dataset.xd;if(!id)return;var x=S.exp.filter(function(y){return y.id==id})[0];if(x)ask("Delete expense?",(x.desc||x.cat||"This expense")+" (KSH "+(Number(x.amt)||0).toLocaleString()+") will be removed.","Yes, delete",function(){S.exp=S.exp.filter(function(y){return y.id!=id});save();renderX()})});
+$("x_q").addEventListener("input",renderX);$("x_pr").onclick=function(){window.print()};
+$("x_csv").onclick=function(){var r=[["No","Date","Category","Description","Amount KSH"]];S.exp.forEach(function(x,i){r.push([i+1,x.date,x.cat,x.desc,x.amt])});csv(r,"expenses")};
+/* monthly report */
+function reportData(){
+  var m=$("r_m").value||today().slice(0,7),r=Number(S.rate)||0,J=S.work.filter(function(w){return (w.date||"").slice(0,7)==m}),o={m:m,r:r,n:J.length,term:0,billed:0,coll:0,k:0,kp:0,pf:0,w:{},c:{}};
+  J.forEach(function(w){if(w.st=="Terminated"){o.term++;return}var a=Number(w.usd)||0,b=Number(w.ksh)||0,p=profitOf(w);o.billed+=a;if(w.paid=="Paid")o.coll+=a;o.k+=b;if(w.wp)o.kp+=b;if(p!=null)o.pf+=p;
+    var k=w.by||"(no name)",x=o.w[k]||(o.w[k]={n:0,k:0,p:0,pf:0});x.n++;x.k+=b;if(w.wp)x.p+=b;if(p!=null)x.pf+=p;var c=w.res||"(no name)";o.c[c]=(o.c[c]||0)+a});
+  o.xk=S.exp.filter(function(x){return (x.date||"").slice(0,7)==m}).reduce(function(a,x){return a+(Number(x.amt)||0)},0);
+  o.net=r?o.pf-o.xk/r:null;o.sent=0;o.ty={};
+  S.jose.log.forEach(function(l){if((l.date||"").slice(0,7)!=m||hiddenKey(l.k)||(S.xh&&l.k[0]!="w"))return;var a=Number(l.amt)||0,t=(l.type||"").trim()||"No type";o.sent+=a;o.ty[t]=(o.ty[t]||0)+a});
+  var G=S.gc.filter(function(g){return (g.date||"").slice(0,7)==m});o.gn=G.length;o.gv=G.reduce(function(a,g){return a+(Number(g.val)||0)},0);
+  return o;
+}
+function renderR(){
+  if(!$("r_m").value)$("r_m").value=today().slice(0,7);
+  var o=reportData(),c=function(l,v){return '<div>'+l+': <b>'+v+'</b></div>'},ws=Object.keys(o.w).sort();
+  var h='<div class="rhead">'+(S.theme&&S.theme.img?'<img src="'+S.theme.img+'" alt="">':'')+'<div><b style="font-size:18px">EXPERT IQ - Monthly report</b><br>'+esc(o.m)+'</div></div>';
+  h+='<div class="wsum">'+c("Jobs",o.n)+c("Terminated",o.term)+c("Billed",money(o.billed))+c("Collected",money(o.coll))+c("Not yet collected",money(o.billed-o.coll))+c("Worker cost (KSH)",o.k.toLocaleString())+c("Paid to workers (KSH)",o.kp.toLocaleString())+(o.r?c("Profit",money(o.pf)):"")+c("Expenses (KSH)",o.xk.toLocaleString())+(o.net!=null?c("Net profit",money(o.net)):"")+'</div>';
+  if(!o.r)h+='<div class="hint">Set the KSH/USD rate in the Work Tracker to see profit and net profit.</div>';
+  h+='<h3>By worker</h3><table class="jt"><tr><th>Worker</th><th>Jobs</th><th>KSH</th><th>Paid</th><th>Owed</th>'+(o.r?'<th>Profit USD</th>':'')+'</tr>'+(ws.map(function(k){var x=o.w[k];return '<tr><td>'+esc(k)+'</td><td class="c">'+x.n+'</td><td class="v">'+x.k.toLocaleString()+'</td><td class="v">'+x.p.toLocaleString()+'</td><td class="v">'+(x.k-x.p).toLocaleString()+'</td>'+(o.r?'<td class="v">'+money(x.pf)+'</td>':'')+'</tr>'}).join("")||'<tr><td colspan="6" style="text-align:center;color:#777">No jobs this month.</td></tr>')+'</table>';
+  var cs=Object.keys(o.c).sort(function(a,b){return o.c[b]-o.c[a]}).slice(0,10);
+  h+='<h3>Top clients</h3><table class="jt"><tr><th>Client</th><th>USD</th></tr>'+(cs.map(function(k){return '<tr><td>'+esc(k)+'</td><td class="v">'+money(o.c[k])+'</td></tr>'}).join("")||'<tr><td colspan="2" style="text-align:center;color:#777">None.</td></tr>')+'</table>';
+  h+='<h3>Sent to Jose</h3><div class="wsum">'+c("Total",money(o.sent))+Object.keys(o.ty).map(function(k){return c(esc(k),money(o.ty[k]))}).join("")+'</div>';
+  h+='<h3>Gift cards added</h3><div class="wsum">'+c("Cards",o.gn)+c("Value",money(o.gv))+'</div>';
+  $("rpt").innerHTML=h;
+}
+$("r_m").addEventListener("input",renderR);$("r_pr").onclick=function(){window.print()};
+$("r_csv").onclick=function(){var o=reportData(),r=[["Report",o.m],["Jobs",o.n],["Terminated",o.term],["Billed USD",o.billed],["Collected USD",o.coll],["Worker cost KSH",o.k],["Paid to workers KSH",o.kp],["Profit USD",o.r?o.pf:""],["Expenses KSH",o.xk],["Net profit USD",o.net==null?"":o.net],["Sent to Jose USD",o.sent],[],["Worker","Jobs","KSH","Paid","Owed"]];Object.keys(o.w).sort().forEach(function(k){var x=o.w[k];r.push([k,x.n,x.k,x.p,x.k-x.p])});csv(r,"report-"+o.m)};
+/* global search */
+(function(){
+  var box=$("gsr");
+  $("gs").addEventListener("input",function(){
+    var q=this.value.trim().toLowerCase(),r=[],add=function(t,qi,l){if(r.length<30)r.push({t:t,q:qi,l:l})};
+    if(q.length<2){box.style.display="none";return}
+    S.work.forEach(function(w){if([w.title,w.res,w.by,w.note,w.wem].join(" ").toLowerCase().indexOf(q)>=0)add("wk","w_q","Job: "+(w.title||"Untitled")+" - "+(w.res||"")+" ("+(w.by||"")+")")});
+    var seen={};S.work.forEach(function(w){var k=w.res||"";if(k&&!seen[k]&&k.toLowerCase().indexOf(q)>=0){seen[k]=1;add("cl","c_q","Client: "+k)}});
+    S.gc.forEach(function(g){if([g.type,g.src,g.note].join(" ").toLowerCase().indexOf(q)>=0)add("gc","g_q","Gift card: "+(g.type||"")+" "+money(g.val||0)+" ("+g.st+")")});
+    S.exp.forEach(function(x){if([x.cat,x.desc].join(" ").toLowerCase().indexOf(q)>=0)add("ex","x_q","Expense: "+(x.desc||x.cat)+" KSH "+(Number(x.amt)||0).toLocaleString())});
+    box.innerHTML=r.length?r.map(function(x){return '<button data-gt="'+x.t+'" data-gq="'+x.q+'" data-gv="'+esc(q)+'">'+esc(x.l)+'</button>'}).join(""):'<button disabled>No results</button>';
+    box.style.display="block";
+  });
+  box.addEventListener("click",function(e){var d=e.target.dataset;if(!d.gt)return;box.style.display="none";$("gs").value="";document.querySelector('.tab[data-t="'+d.gt+'"]').click();var i=$(d.gq);i.value=d.gv;i.dispatchEvent(new Event("input",{bubbles:true}))});
+  document.addEventListener("click",function(e){if(e.target.id!="gs"&&!box.contains(e.target))box.style.display="none"});
+  document.addEventListener("keydown",function(e){if(e.key=="/"&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&$("app").style.display=="block"){e.preventDefault();$("gs").focus()}});
+})();
+["gs","c_q","x_q","r_m","c_csv","c_pr","x_csv","x_pr","r_csv","r_pr"].forEach(function(i){$(i).classList.add("rook")});
+/* Kiswahili */
+var SW={"DASHBOARD":"DASHIBODI","WORK TRACKER":"UFUATILIAJI WA KAZI","GIFT CARDS":"KADI ZA ZAWADI","CLIENTS":"WATEJA","EXPENSES":"MATUMIZI","REPORTS":"RIPOTI","REDEEMED TO JOSE":"ZILIZOTUMWA KWA JOSE",
+"Back up (save)":"Hifadhi nakala","Restore":"Rejesha","Share":"Shiriki","View only":"Kutazama tu","Lock":"Funga","Edit (password)":"Hariri (nenosiri)","Enter password":"Weka nenosiri","Open":"Fungua","Password":"Nenosiri","Wrong password":"Nenosiri si sahihi","OK":"Sawa","Cancel":"Ghairi","Close":"Funga","Save":"Hifadhi","Yes, delete":"Ndiyo, futa","Delete":"Futa","Undo":"Tendua","Saved":"Imehifadhiwa","Deleted":"Imefutwa",
+"Search":"Tafuta","Search everything (/)":"Tafuta kila kitu (/)","Work title":"Kichwa cha kazi","Notes":"Maelezo","Researcher name":"Jina la mtafiti","Work email":"Barua pepe ya kazi","Done by":"Imefanywa na","Amount USD":"Kiasi USD","Worker amount KSH":"Kiasi cha mfanyakazi KSH","New study name":"Jina la utafiti","Role":"Wadhifa","Industry":"Sekta","Balance":"Salio","Column title":"Kichwa cha safu wima","USD amount":"Kiasi USD","Email":"Barua pepe","Name":"Jina","Paid KSH":"Imelipwa KSH","Gift card type":"Aina ya kadi","Code (kept hidden)":"Msimbo (umefichwa)","Value USD":"Thamani USD","Source":"Chanzo","Note":"Dokezo","USD sent":"USD zilizotumwa","Note (optional)":"Dokezo (hiari)","Balance USD":"Salio USD","Category":"Aina","Description":"Maelezo","Amount KSH":"Kiasi KSH","Other email (not in Expert)":"Barua pepe nyingine (haipo Expert)",
+"+ Add row":"+ Ongeza safu","+ Add column":"+ Ongeza safu wima","+ Add work":"+ Ongeza kazi","+ Add gift card":"+ Ongeza kadi","+ Add redeem":"+ Ongeza uhamisho","+ Add expense":"+ Ongeza matumizi","+ Add other email":"+ Ongeza barua pepe nyingine","Export CSV":"Pakua CSV","Import CSV":"Leta CSV","Print":"Chapisha","Statement":"Taarifa","Mark paid":"Weka imelipwa","Client paid":"Mteja amelipa","Paid to worker":"Imelipwa kwa mfanyakazi","Set status":"Weka hali","Clear":"Futa uteuzi",
+"NO":"NA","STUDY NAME":"JINA LA UTAFITI","Date":"Tarehe","Researcher":"Mtafiti","Due":"Mwisho","USD":"USD","KSH":"KSH","Client":"Mteja","Status":"Hali","Profit USD":"Faida USD","Jobs":"Kazi","Owed (KSH)":"Anadaiwa (KSH)","Owed (USD)":"Anadaiwa (USD)","Success":"Mafanikio","Worker":"Mfanyakazi","Phone":"Simu","Unpaid jobs":"Kazi zisizolipwa","Owed KSH":"Anadaiwa KSH","TOTAL TO PAY":"JUMLA YA KULIPA","TOTAL USD":"JUMLA USD","TOTAL":"JUMLA","Type":"Aina","Code":"Msimbo","Item":"Kipengee","Change":"Mabadiliko","Reason":"Sababu","Balance in app":"Salio kwenye app","Sent to Jose":"Imetumwa kwa Jose","Redeems":"Uhamisho","Name / Email":"Jina / Barua pepe","Amount":"Kiasi","Total USD":"Jumla USD","Paid":"Imelipwa","Owes":"Anadaiwa","Last job":"Kazi ya mwisho","Total":"Jumla","Every":"Kila","Next date":"Tarehe ijayo","Active":"Inatumika",
+"Pending":"Inasubiri","Done":"Imefanywa","Completed":"Imekamilika","Terminated":"Imesitishwa","Unpaid":"Haijalipwa","Unused":"Haijatumika","Used":"Imetumika","Redeemed to Jose":"Imetumwa kwa Jose","Every week":"Kila wiki","Every month":"Kila mwezi",
+"Dashboard":"Dashibodi","Today":"Leo","Monthly goal":"Lengo la mwezi","Work earned per month (USD)":"Mapato ya kazi kwa mwezi (USD)","Sent to Jose by gift card type":"Zilizotumwa kwa Jose kwa aina ya kadi","Work by status":"Kazi kwa hali","Needs attention":"Zinahitaji uangalizi","Payment reminders (client unpaid)":"Vikumbusho vya malipo (mteja hajalipa)","Monthly goal USD":"Lengo la mwezi USD","Redeemed to Jose":"Zilizotumwa kwa Jose","Gift cards":"Kadi za zawadi","Clients":"Wateja","Expenses":"Matumizi","Monthly report":"Ripoti ya mwezi","Repeat job":"Rudia kazi","By worker":"Kwa mfanyakazi","Top clients":"Wateja wakuu","Sent to Jose":"Imetumwa kwa Jose","Gift cards added":"Kadi zilizoongezwa","Recurring jobs":"Kazi zinazojirudia","Workers and payouts (M-Pesa)":"Wafanyakazi na malipo (M-Pesa)","Balance ledger":"Daftari la salio","Month":"Mwezi",
+"Jobs:":"Kazi:","Overdue:":"Zilizochelewa:","Work total:":"Jumla ya kazi:","Client paid:":"Mteja amelipa:","Client unpaid:":"Mteja hajalipa:","Owed to workers (KSH):":"Wanadaiwa wafanyakazi (KSH):","Sent to Jose:":"Imetumwa kwa Jose:","Due today:":"Leo:","Late:":"Zilizochelewa:","To collect:":"Za kukusanya:","To pay workers (KSH):":"Za kulipa wafanyakazi (KSH):","Expected this week:":"Zinazotarajiwa wiki hii:","Gift cards unused:":"Kadi zisizotumika:","Total USD:":"Jumla USD:","Total KSH:":"Jumla KSH:","Paid to workers:":"Zilizolipwa wafanyakazi:","Owed to workers:":"Wanadaiwa:","Work balance:":"Salio la kazi:","Profit:":"Faida:","Completed:":"Zilizokamilika:","Terminated:":"Zilizositishwa:","Done:":"Zilizofanywa:","Clients:":"Wateja:","Total billed:":"Jumla iliyotozwa:","Owed by clients:":"Wanaodaiwa na wateja:","Total:":"Jumla:","This month:":"Mwezi huu:","Cards:":"Kadi:","Billed:":"Zilizotozwa:","Collected:":"Zilizokusanywa:","Expenses (KSH):":"Matumizi (KSH):","Net profit:":"Faida halisi:","Best workers:":"Wafanyakazi bora:",
+"Theme":"Mandhari","Main":"Kuu","Accent":"Rangi ya pili","Choose photo":"Chagua picha","Remove":"Ondoa","Use photo as background":"Tumia picha kama mandhari ya nyuma","Dark mode":"Hali ya giza","Language":"Lugha","From":"Kutoka","To":"Hadi","Rate KSH/USD":"Kiwango KSH/USD","All status":"Hali zote","Paid & unpaid":"Zilizolipwa na zisizolipwa","Replace":"Badilisha"};
+function trText(n){var v=n.nodeValue,t=v.trim();if(t&&SW[t]!==undefined)n.nodeValue=v.replace(t,SW[t])}
+function trEl(el){
+  if(el.nodeType==3){trText(el);return}if(el.nodeType!=1||/^(SCRIPT|STYLE)$/.test(el.tagName))return;
+  var xs=[];if(el.matches&&el.matches("[placeholder],[title],option"))xs.push(el);[].forEach.call(el.querySelectorAll("[placeholder],[title],option"),function(x){xs.push(x)});
+  xs.forEach(function(x){if(x.tagName=="OPTION"&&!x.hasAttribute("value"))x.setAttribute("value",x.textContent);["placeholder","title"].forEach(function(a){var v=x.getAttribute(a);if(v&&SW[v]!==undefined)x.setAttribute(a,SW[v])})});
+  var tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),n,list=[];while((n=tw.nextNode()))list.push(n);list.forEach(trText);
+}
+$("th_lg").value=S.lang||"en";
+$("th_lg").onchange=function(){S.lang=this.value;save();location.reload()};
+if(S.lang=="sw"){trEl(document.body);new MutationObserver(function(ms){ms.forEach(function(m){[].forEach.call(m.addedNodes,trEl)})}).observe(document.body,{childList:true,subtree:true})}
+runRecur();renderRC();
 /* signature features */
 var GST=["Unused","Redeemed to Jose","Used"];
 function profitOf(w){var r=Number(w.rate)||Number(S.rate)||0;return r?(Number(w.usd)||0)-(Number(w.ksh)||0)/r:null}
@@ -875,7 +1016,7 @@ $("w_impf").onchange=function(){
 };
 /* professional extras */
 function labelCells(t){var th=[].map.call(t.querySelectorAll("tr:first-child th"),function(x){var i=x.querySelector("input:not([type=checkbox])");return (x.textContent||(i&&i.value)||"").trim()});t.querySelectorAll("tr").forEach(function(tr){if(tr.querySelector("th"))return;var i=0;[].forEach.call(tr.children,function(td){td.setAttribute("data-l",th[i]||"");i+=td.colSpan||1})})}
-["wtb","btb","jlg","jlg2","jwk","wsm","jld","wpo","gtb"].forEach(function(id){var t=$(id);t.classList.add("cards");new MutationObserver(function(){labelCells(t)}).observe(t,{childList:true});labelCells(t)});
+["wtb","btb","jlg","jlg2","jwk","wsm","jld","wpo","gtb","ctb","xtb","rct"].forEach(function(id){var t=$(id);t.classList.add("cards");new MutationObserver(function(){labelCells(t)}).observe(t,{childList:true});labelCells(t)});
 function csv(rows,name){var t=rows.map(function(r){return r.map(function(c){c=String(c==null?"":c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(",")}).join("\r\n");var b=new Blob(["\ufeff"+t],{type:"text/csv"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name+"-"+today()+".csv";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
 function remind(){if(Date.now()-(S.lastBackup||0)>6048e5)toast("Back up your data: it has been over a week","Back up now",function(){$("bk").click()})}
 function rowFilter(i,t){$(i).addEventListener("input",function(){var q=this.value.trim().toLowerCase();document.querySelectorAll("#"+t+" tr").forEach(function(tr){if(tr.querySelector("th")||tr.classList.contains("t")||tr.classList.contains("am"))return;var ok=!q||tr.textContent.toLowerCase().indexOf(q)>=0||[].some.call(tr.querySelectorAll("input:not([type=checkbox]):not([type=number])"),function(x){return x.value.toLowerCase().indexOf(q)>=0});tr.style.display=ok?"":"none"})})}
